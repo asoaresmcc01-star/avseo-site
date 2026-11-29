@@ -1,0 +1,1623 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Avséo · Le relevé d'avancement de chantier, seul ou en équipe</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Avséo : relevez l'avancement de vos chantiers depuis votre téléphone, seul ou en équipe synchronisée, et envoyez le rapport avant de quitter le chantier. iPhone et Android, compatible MS Project et Excel. 1 mois gratuit, puis 9,99 € HT / mois.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@800&display=swap">
+<style>
+/* Mise en page : nuit de chantier. Grand titre, téléphone en scène, récit au défilement avec téléphone fixe, une seule lumière bleue */
+:root{
+  color-scheme:dark;
+  --night:#060A14; --night-2:#0B1222; --panel:#0F182C; --edge:rgba(160,185,235,.14);
+  --ink:#F3F6FC; --text:#B6C2DC; --muted:#7D8AA8;
+  --blue:#5AB0F8; --blue-d:#2F86E0; --glow:rgba(90,176,248,.40);
+  --orange:#F59A1B; --green:#2BC48A; --ghost:#F2B53A; --late:#FF5D4D;
+  --paper:#F7F9FC; --paper-ink:#14213D; --paper-muted:#6B7690; --paper-line:#DCE4F0;
+  --display:"Archivo","Figtree","Segoe UI",Roboto,Arial,sans-serif;
+  --font:"Figtree","Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--night);color:var(--text);font-family:var(--font);font-size:17px;line-height:1.6;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--night)}
+img{max-width:100%}
+[hidden]{display:none!important}
+p{margin:0}
+h1,h2,h3{margin:0;color:var(--ink);font-family:var(--display);line-height:1;text-wrap:balance}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:6px}
+.pad{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1200px;margin-inline:auto}
+.eyebrow{font-family:var(--mono);font-size:.74rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
+.lead{font-size:1.15rem;max-width:56ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-weight:700;font-size:1rem;border-radius:999px;padding:15px 26px;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:transform .2s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-o{background:var(--orange);color:#1A0E05;box-shadow:0 0 0 0 rgba(245,154,27,.5),0 14px 34px -12px rgba(245,154,27,.8)}
+.btn-o:hover{box-shadow:0 0 0 6px rgba(245,154,27,.18),0 18px 40px -12px rgba(245,154,27,.9)}
+.btn-g{background:rgba(255,255,255,.04);color:var(--ink);border-color:var(--edge)}
+.btn-g:hover{border-color:var(--blue)}
+.btn svg{width:18px;height:18px}
+
+/* barre d'avancement de la page */
+.progress{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:3px;z-index:40;background:transparent}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--orange))}
+
+/* navigation */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(6,10,20,.72);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid var(--edge)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px}
+.logo{display:inline-flex;align-items:center;gap:.4em;text-decoration:none;font-family:"Montserrat",var(--font);font-weight:800;font-size:1.5rem;letter-spacing:-.02em;line-height:1;color:var(--ink)}
+.logo i{width:1.2em;height:1.2em;border-radius:.3em;background:linear-gradient(135deg,var(--blue-d),#5B93FF);display:grid;place-items:center;flex:none;box-shadow:0 0 18px var(--glow)}
+.logo i svg{width:62%;height:62%}
+.links{display:flex;gap:26px;align-items:center}
+.links a{text-decoration:none;color:var(--text);font-weight:600;font-size:.94rem}
+.links a:hover{color:var(--ink)}
+.links .btn{padding:10px 18px;font-size:.92rem}
+.links a.btn-o,.links a.btn-o:hover{color:#1A0E05}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding-block:72px 40px}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto;height:120%;background:radial-gradient(ellipse 45% 40% at 72% 38%,var(--glow),transparent 70%),radial-gradient(ellipse 30% 30% at 15% 10%,rgba(245,154,27,.12),transparent 70%);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(160,185,235,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(160,185,235,.06) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 40%,#000,transparent 80%);mask-image:radial-gradient(ellipse 70% 60% at 50% 40%,#000,transparent 80%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}
+.hero .wrap > div{min-width:0}
+.badge-new{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--edge);background:rgba(255,255,255,.03);border-radius:999px;padding:5px 14px 5px 5px;font-size:.88rem;font-weight:600;color:var(--ink);text-decoration:none}
+.badge-new b{background:var(--orange);color:#1A0E05;border-radius:999px;padding:2px 10px;font-size:.74rem}
+.hero h1{margin-top:26px;font-size:clamp(3rem,8.4vw,7rem);font-weight:900;font-stretch:118%;letter-spacing:-.035em;line-height:.92}
+.hero h1 .l{display:block}
+.hero h1 .b{color:transparent;background:linear-gradient(90deg,#5AB0F8,#B5DCFF);-webkit-background-clip:text;background-clip:text}
+.hero h1 .o{color:var(--orange)}
+.hero .lead{margin-top:28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+.trial{margin-top:16px;font-size:.92rem;color:var(--muted)}
+.trial b{color:var(--ink)}
+
+/* téléphone */
+.stage{position:relative;display:grid;place-items:center;perspective:1400px;min-height:620px}
+.device{position:relative;width:300px;max-width:100%;aspect-ratio:300/620;border-radius:46px;background:linear-gradient(160deg,#2A3350,#0B0F1A 40%);padding:11px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 50px 100px -30px rgba(0,0,0,.9),0 0 80px -10px var(--glow)}
+.device::before{content:"";position:absolute;top:20px;left:50%;transform:translateX(-50%);width:84px;height:24px;border-radius:999px;background:#05070D;z-index:3}
+.tilt{transform:rotateY(-14deg) rotateX(6deg) rotateZ(1deg);transition:transform .25s ease-out;transform-style:preserve-3d}
+.scr{position:absolute;inset:11px;border-radius:36px;overflow:hidden;background:var(--paper);color:var(--paper-ink);padding:52px 16px 18px;display:flex;flex-direction:column;gap:11px;font-size:15px;transition:opacity .45s ease,transform .45s ease}
+.story .scr{opacity:0;transform:scale(.97)}
+.story .scr.on{opacity:1;transform:none}
+.s-top{font-size:.62rem;font-weight:700;letter-spacing:.1em;color:var(--paper-muted);text-transform:uppercase}
+.s-title{font-family:var(--font);font-weight:900;font-size:1.2rem;line-height:1.1;color:var(--paper-ink)}
+.s-sub{font-size:.72rem;color:var(--paper-muted)}
+.s-lot{display:inline-flex;align-self:flex-start;font-size:.68rem;font-weight:700;background:#DCE8FB;color:#134AA6;border-radius:999px;padding:3px 10px}
+.task{background:#fff;border:1px solid var(--paper-line);border-radius:14px;padding:11px}
+.task.live{border-color:#2F86E0;box-shadow:0 0 0 3px #DCE8FB}
+.t-row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.t-name{font-weight:700;font-size:.86rem}
+.t-pct{font-weight:900;color:#2F86E0;font-variant-numeric:tabular-nums}
+.t-dates{font-size:.68rem;color:var(--paper-muted)}
+.track{position:relative;height:30px;margin-top:8px}
+.track input{position:absolute;inset:0;width:100%;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;z-index:2}
+.track input::-webkit-slider-runnable-track{height:8px;background:transparent}
+.track input::-moz-range-track{height:8px;background:transparent}
+.track input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#2F86E0;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35);margin-top:-8px}
+.track input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#2F86E0;border:3px solid #fff}
+.rail{position:absolute;left:0;right:0;top:11px;height:8px;border-radius:8px;background:#E4EAF3;overflow:hidden}
+.fill{height:100%;background:#2F86E0;width:40%}
+.ghost{position:absolute;top:4px;width:4px;height:22px;border-radius:2px;background:#E0A021;transform:translateX(-50%);z-index:1}
+.ghost::after{content:attr(data-label);position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:.56rem;font-weight:700;color:#B07A0E;white-space:nowrap}
+.chip{display:inline-block;font-size:.66rem;font-weight:700;border-radius:999px;padding:3px 9px;margin-top:6px;color:#fff;background:#D14B3A}
+.chip.g{background:#1F9D6B}
+.s-note{border:1px dashed #C7D2E3;border-radius:10px;padding:8px 10px;font-size:.7rem;color:var(--paper-muted);display:flex;gap:8px;align-items:center}
+.s-note i{width:30px;height:30px;border-radius:6px;flex:none;background:linear-gradient(135deg,#B9C6DA,#8595B0)}
+.s-tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--paper-line);padding-top:9px;margin-top:auto;font-size:.6rem;text-align:center;color:var(--paper-muted)}
+.s-tabs b{color:#2F86E0}
+.proj{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;background:#fff;border:1px solid var(--paper-line);border-radius:14px;padding:11px}
+.proj b{font-size:.84rem}
+.proj span{font-weight:900;color:#2F86E0;font-variant-numeric:tabular-nums;font-size:.9rem}
+.proj .mini{grid-column:1/-1;height:5px;border-radius:5px;background:#E4EAF3;overflow:hidden}
+.proj .mini i{display:block;height:100%;background:#2F86E0}
+.proj small{grid-column:1/-1;font-size:.64rem;color:var(--paper-muted)}
+.import{border:1.5px dashed #9DB7E6;border-radius:14px;padding:12px;text-align:center;font-size:.74rem;color:#134AA6;font-weight:700;background:#EEF4FE}
+.ring{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;background:#fff;border:1px solid var(--paper-line);border-radius:14px;padding:12px}
+.ring svg{width:84px;height:84px}
+.ring p{font-size:.72rem;color:var(--paper-muted)}
+.ring p b{display:block;font-size:1.2rem;color:#D14B3A;font-variant-numeric:tabular-nums}
+.lot{display:grid;grid-template-columns:70px 1fr 32px;gap:8px;align-items:center;font-size:.7rem;font-weight:600}
+.lot .bar{position:relative;height:7px;border-radius:7px;background:#E4EAF3}
+.lot .bar i{position:absolute;inset:0 auto 0 0;border-radius:7px;background:#2F86E0}
+.lot .bar b{position:absolute;top:-3px;width:3px;height:13px;background:#E0A021;border-radius:2px}
+.lot > b{text-align:right;font-variant-numeric:tabular-nums}
+.effr{display:grid;grid-template-columns:1fr auto;align-items:center;background:#fff;border:1px solid var(--paper-line);border-radius:10px;padding:6px 10px;font-size:.7rem;font-weight:600}
+.effr b{font-variant-numeric:tabular-nums;font-size:.8rem}
+.effr.zero b{color:var(--paper-muted)}
+.effr.tot{background:#14213D;border-color:#14213D;color:#fff}
+.effc{background:#fff;border:1px solid var(--paper-line);border-radius:12px;padding:6px 8px}
+.effc p{font-size:.6rem;color:var(--paper-muted);margin:0 0 2px}
+.mlab{font-size:.56rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--paper-muted);margin:0 0 3px}
+.mchips{display:flex;flex-wrap:wrap;gap:4px}
+.mchips span{font-size:.6rem;font-weight:600;padding:3px 8px;border-radius:999px;border:1px solid var(--paper-line);background:#fff;color:var(--paper-muted)}
+.mchips span.on{background:#14213D;border-color:#14213D;color:#fff}
+.mact{background:#fff;border:1px solid var(--paper-line);border-radius:12px;padding:8px 10px;display:grid;gap:2px;font-size:.66rem;color:var(--paper-muted)}
+.mact b{color:var(--paper-ink);font-size:.72rem}
+.mstat{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--paper-line);border-radius:10px;overflow:hidden;font-size:.62rem;font-weight:700;text-align:center;background:#fff}
+.mstat span{padding:5px 0;color:var(--paper-muted)}
+.mstat span.on{background:#E0A021;color:#fff}
+.notebox{background:#fff;border:1px solid var(--paper-line);border-radius:12px;padding:9px 11px;display:grid;gap:3px}
+.notebox span{font-size:.6rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--paper-muted)}
+.notebox p{font-size:.74rem;color:var(--paper-ink);line-height:1.4}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pgrid i,.pgrid b{aspect-ratio:1;border-radius:9px;background:linear-gradient(135deg,#B9C6DA,#7F8FAA)}
+.pgrid i:nth-child(2){background:linear-gradient(135deg,#D7C3A8,#9C8566)}
+.pgrid i:nth-child(3){background:linear-gradient(135deg,#9FB7A6,#5E7A68)}
+.pgrid b{background:#EEF4FE;border:1.5px dashed #9DB7E6;display:grid;place-items:center;color:#2F86E0;font-size:1.2rem}
+.pbtns{display:grid;grid-template-columns:1.3fr 1fr;gap:6px}
+.pbtns span{display:flex;align-items:center;justify-content:center;gap:5px;font-size:.66rem;font-weight:800;border-radius:10px;padding:8px 4px;background:#2F86E0;color:#fff}
+.pbtns span:last-child{background:#fff;color:#2F86E0;border:1px solid var(--paper-line)}
+.pbtns svg{width:13px;height:13px}
+.mark{color:var(--orange)}
+.mdoc{background:#fff;border:1px solid var(--paper-line);border-radius:14px;padding:12px;display:grid;gap:9px}
+.mdoc .h{display:flex;justify-content:space-between;border-bottom:2px solid var(--paper-ink);padding-bottom:7px;font-size:.66rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--paper-muted)}
+.mg{display:grid;gap:5px}
+.mg div{position:relative;height:9px;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),var(--paper-line) calc(25% - 1px) 25%)}
+.mg i{position:absolute;top:1px;height:7px;border-radius:3px}
+.mg .p{border:1.2px dashed #E0A021;background:transparent}
+.thumbs{display:flex;gap:5px}
+.thumbs i{width:36px;height:36px;border-radius:7px;background:linear-gradient(135deg,#B9C6DA,#7F8FAA)}
+.thumbs i:nth-child(2){background:linear-gradient(135deg,#D7C3A8,#9C8566)}
+.send{display:flex;align-items:center;justify-content:center;gap:8px;background:#2F86E0;color:#fff;font-weight:800;font-size:.82rem;border-radius:12px;padding:11px;border:0;font-family:inherit;cursor:pointer;width:100%}
+.send.ok{background:#1F9D6B}
+.send svg{width:15px;height:15px}
+.toast{font-size:.68rem;color:var(--paper-muted);text-align:center}
+.float{position:absolute;z-index:4;background:rgba(15,24,44,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--edge);border-radius:14px;padding:10px 14px;font-size:.8rem;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:10px;box-shadow:0 20px 40px -20px rgba(0,0,0,.8)}
+.float small{display:block;font-weight:500;color:var(--muted);font-size:.7rem}
+.float .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.float.a{left:-4%;top:14%}
+.float.b{right:-6%;top:52%}
+.float.c{left:2%;bottom:8%}
+.hint{text-align:center;font-size:.84rem;color:var(--muted);margin-top:18px}
+
+/* bandeau défilant */
+.marquee{border-block:1px solid var(--edge);overflow:hidden;padding-block:18px;background:var(--night-2)}
+.marquee .row{display:flex;gap:48px;width:max-content;animation:slide 52s linear infinite}
+.marquee span{font-family:var(--display);font-stretch:120%;font-weight:800;font-size:1.3rem;color:var(--ink);white-space:nowrap;display:flex;align-items:center;gap:48px}
+.marquee span::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--orange)}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* manifeste */
+.manifest{padding-block:120px 60px}
+.manifest p.big{font-family:var(--display);font-stretch:112%;font-weight:700;font-size:clamp(1.8rem,4.2vw,3.4rem);line-height:1.12;color:var(--muted);letter-spacing:-.02em;max-width:22ch}
+.manifest p.big em{font-style:normal;color:var(--ink)}
+.manifest p.big strong{color:var(--orange);font-weight:800}
+
+/* récit au défilement */
+.story{padding-block:40px 80px}
+.story .wrap{display:grid;grid-template-columns:1fr 1fr;gap:64px;isolation:isolate}
+.chapters{display:grid}
+.chapter{min-height:78vh;display:grid;align-content:center;gap:16px;padding-block:40px;opacity:.38;transition:opacity .4s}
+.chapter.on{opacity:1}
+.chapter .num{font-family:var(--mono);font-size:.8rem;font-weight:700;color:var(--blue);letter-spacing:.1em}
+.chapter h2{font-size:clamp(2.2rem,4.4vw,3.6rem);font-weight:900;font-stretch:115%;letter-spacing:-.03em}
+.chapter ul{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:8px}
+.chapter li{display:flex;gap:10px;align-items:baseline}
+.chapter li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--orange);flex:none;transform:translateY(-2px)}
+.inline-phone{display:none}
+.sticky{position:sticky;top:calc(env(safe-area-inset-top,0px) + 90px);height:calc(100vh - 120px);max-height:720px;display:grid;place-items:center}
+.sticky .device{width:min(310px,100%)}
+.sticky .glow{position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 65%);filter:blur(20px)}
+
+/* chiffres */
+.facts{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--edge)}
+.fact{padding:44px 28px;display:grid;gap:8px;border-right:1px solid var(--edge);min-width:0}
+.fact:last-child{border-right:0}
+.fact b{font-family:var(--display);font-stretch:120%;font-weight:900;font-size:clamp(2.6rem,5vw,4.2rem);line-height:1;color:var(--ink);letter-spacing:-.03em}
+.fact b small{font-size:.4em;font-weight:700;color:var(--orange);margin-left:6px;letter-spacing:0}
+.fact span{color:var(--text)}
+
+section{padding-block:110px}
+.head{display:grid;gap:16px;margin-bottom:52px}
+.head h2,.price-text h2,.final h2{font-size:clamp(2.2rem,5vw,4rem);font-weight:900;font-stretch:115%;letter-spacing:-.03em}
+
+/* métiers */
+.roles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.role{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--panel),var(--night-2));border:1px solid var(--edge);border-radius:22px;padding:28px 24px;display:grid;gap:10px;align-content:start;min-height:210px;transition:transform .25s,border-color .25s}
+.role:hover{transform:translateY(-4px);border-color:rgba(90,176,248,.6)}
+.role::after{content:"";position:absolute;right:-40px;bottom:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(90,176,248,.25),transparent 70%)}
+.role .tag{font-family:var(--mono);font-size:.7rem;font-weight:700;color:var(--orange);letter-spacing:.1em;text-transform:uppercase}
+.role h3{font-size:1.4rem;font-weight:800;font-stretch:110%;line-height:1.1}
+
+.beyond{margin-top:72px;display:grid;grid-template-columns:.8fr 1.2fr;gap:48px;align-items:start;border-top:1px solid var(--edge);padding-top:56px}
+.beyond > div{min-width:0}
+.beyond-head{display:grid;gap:14px;position:sticky;top:110px}
+.beyond-head h3{font-size:clamp(1.6rem,3vw,2.3rem);font-weight:800;font-stretch:112%;letter-spacing:-.02em;line-height:1.08}
+@media (max-width:900px){.beyond{grid-template-columns:1fr;gap:28px}.beyond-head{position:static}}
+@media (max-width:560px){.slist{columns:1}}
+.slist{list-style:none;padding:0;margin:0;columns:2;column-gap:40px}
+.slist li{break-inside:avoid;display:grid;gap:2px;padding:14px 0 14px 22px;border-bottom:1px solid var(--edge);position:relative}
+.slist li::before{content:"";position:absolute;left:0;top:23px;width:8px;height:8px;border-radius:2px;background:var(--orange)}
+.slist b{color:var(--ink);font-size:1.08rem}
+.slist span{font-size:.92rem;color:var(--muted)}
+.slist .more{border-bottom:0}
+.slist .more b{color:var(--orange);font-family:var(--display);font-stretch:112%;font-size:1.3rem}
+/* horloge : fil conducteur de la journée */
+.clock{position:fixed;z-index:25;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px));bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;align-items:center;gap:12px;padding:8px 16px 8px 8px;border-radius:999px;background:rgba(15,24,44,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--edge);box-shadow:0 18px 40px -16px rgba(0,0,0,.8);color:var(--ink)}
+.clock svg{width:40px;height:40px;flex:none}
+.clock div{display:grid;line-height:1.15}
+.clock b{font-family:var(--mono);font-size:1.05rem;font-variant-numeric:tabular-nums}
+.clock span{font-size:.75rem;color:var(--muted);white-space:nowrap}
+/* ligne du temps du récit */
+.chapters{position:relative;padding-left:48px}
+.chapters::before{content:"";position:absolute;left:11px;top:0;bottom:0;width:2px;background:var(--edge)}
+.chapters::after{content:"";position:absolute;left:11px;top:0;width:2px;height:var(--p,0%);background:linear-gradient(180deg,var(--blue),var(--orange));box-shadow:0 0 12px var(--glow)}
+.chapter .num{position:relative}
+.chapter .num b{color:var(--ink);font-size:1.05rem}
+.chapter .num::before{content:"";position:absolute;left:-44px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--night);border:2px solid var(--edge);z-index:1;transition:border-color .3s,background .3s,box-shadow .3s}
+.chapter.on .num::before{border-color:var(--orange);background:var(--orange);box-shadow:0 0 0 5px rgba(245,154,27,.18)}
+@media (max-width:900px){.chapters{padding-left:34px}.chapters::before,.chapters::after{left:6px}.chapter .num::before{left:-35px}.chapter .num::before{border-color:var(--orange)}}
+@media (max-width:560px){.clock{left:50%;transform:translateX(-50%);padding:6px 14px 6px 6px}.clock svg{width:32px;height:32px}}
+/* règle de la journée (échelle de temps façon Gantt) */
+.dayline{border-top:1px solid var(--edge)}
+.nav .dayline .wrap{display:block;padding-block:18px 8px}
+.dl-track{--p:0%;position:relative;height:30px;margin-inline:6px}
+.dl-track .tk{position:absolute;bottom:0;width:1px;height:6px;background:var(--edge)}
+.dl-track .tk.maj{height:10px;background:rgba(160,185,235,.35)}
+.dl-track .tk span{display:none}
+.dl-track .tk.maj span{display:block;position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:.6rem;color:var(--muted)}
+.dl-fill{position:absolute;left:0;bottom:0;height:3px;width:var(--p);background:linear-gradient(90deg,var(--blue),var(--orange));border-radius:3px;box-shadow:0 0 10px var(--glow)}
+.jal{position:absolute;bottom:-3px;width:9px;height:9px;margin-left:-4.5px;transform:rotate(45deg);background:var(--night);border:1.5px solid var(--muted);z-index:1}
+.jal.done{background:var(--orange);border-color:var(--orange)}
+.dl-cur{position:absolute;left:var(--p);bottom:0;width:2px;height:26px;margin-left:-1px;background:var(--orange);z-index:2}
+.dl-cur em{position:absolute;bottom:4px;left:6px;font-style:normal;font-family:var(--mono);font-size:.68rem;font-weight:700;color:#1A0E05;background:var(--orange);border-radius:4px;padding:0 5px;line-height:1.5;white-space:nowrap}
+/* grandes heures en filigrane */
+.chapter{position:relative}
+.bigtime{position:absolute;right:-8px;top:8%;font-family:var(--display);font-stretch:125%;font-weight:900;font-size:clamp(5rem,11vw,9.5rem);letter-spacing:-.04em;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(160,185,235,.12);pointer-events:none;z-index:-1;font-variant-numeric:tabular-nums;transition:-webkit-text-stroke-color .4s}
+.chapter.on .bigtime{-webkit-text-stroke-color:rgba(245,154,27,.35)}
+@media (max-width:900px){.bigtime{top:6px;transform:none;font-size:5.2rem;right:0}.chapter .bigtime{-webkit-text-stroke-color:rgba(245,154,27,.28)}}
+@media (max-width:560px){.dl-track .tk.maj:nth-child(4n+3) span{display:none}.clock{display:none}}
+/* cadran : le temps mis en scène derrière le téléphone */
+.dial{position:absolute;width:min(600px,135%);left:50%;top:50%;transform:translate(-50%,-50%);z-index:0;pointer-events:none}
+.dial .ring{fill:none;stroke:rgba(160,185,235,.10);stroke-width:1}
+.dial .ring2{fill:rgba(90,176,248,.03);stroke:rgba(160,185,235,.16);stroke-width:1}
+.dial .ticks line{stroke:rgba(160,185,235,.22);stroke-width:2}
+.dial .ticks line.h{stroke:rgba(160,185,235,.5);stroke-width:4}
+.dial .nums text{font-family:var(--mono);font-size:22px;font-weight:700;fill:rgba(160,185,235,.35);text-anchor:middle}
+.dial .arc{fill:none;stroke:var(--orange);stroke-width:6;stroke-linecap:round;opacity:.9;filter:drop-shadow(0 0 8px rgba(245,154,27,.6))}
+.dial .hh{stroke:var(--orange);stroke-width:12;stroke-linecap:round}
+.dial .mh{stroke:var(--ink);stroke-width:6;stroke-linecap:round;opacity:.85}
+.dial .hub{fill:var(--orange)}
+.stage .device{z-index:1}
+.stage .float{z-index:4}
+.guard{display:block;font-family:var(--mono);font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin-top:22px}
+@media (max-width:560px){.dial{width:150%}}
+/* tarif */
+.price-wrap{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.price-wrap > div{min-width:0}
+.price-text .lead{margin-top:18px}
+.timeline{display:grid;grid-template-columns:1fr 2fr;margin-top:32px;border:1px solid var(--edge);border-radius:16px;overflow:hidden}
+.timeline div{padding:16px 18px;display:grid;gap:2px}
+.timeline div:first-child{background:rgba(43,196,138,.1);border-right:1px solid var(--edge)}
+.timeline small{font-family:var(--mono);font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.timeline b{font-family:var(--display);font-stretch:112%;font-size:1.35rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.timeline div:first-child b{color:var(--green)}
+.price{position:relative;border-radius:28px;padding:40px;background:linear-gradient(180deg,#121D36,#0B1222);border:1px solid rgba(90,176,248,.5);box-shadow:0 0 0 1px rgba(90,176,248,.15),0 40px 90px -30px var(--glow);display:grid;gap:16px}
+.price .tag{position:absolute;top:-15px;left:32px;background:var(--orange);color:#1A0E05;font-weight:800;font-size:.82rem;padding:5px 14px;border-radius:999px}
+.price .name{font-family:"Montserrat",var(--font);font-weight:800;color:var(--ink);font-size:1.3rem}
+.free{justify-self:start;background:rgba(43,196,138,.14);color:var(--green);font-weight:800;border-radius:10px;padding:6px 12px}
+.amount{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;color:var(--ink)}
+.amount small{width:100%;color:var(--muted);font-weight:600}
+.amount b{font-family:var(--display);font-stretch:115%;font-size:clamp(3.4rem,8vw,5.4rem);font-weight:900;line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.amount span{font-weight:700;font-size:1.1rem}
+.ttc{color:var(--muted);font-size:.92rem;font-variant-numeric:tabular-nums}
+.price ul{list-style:none;padding:0;margin:6px 0;display:grid;gap:10px}
+.price li{display:flex;gap:10px;align-items:flex-start}
+.tick{width:20px;height:20px;border-radius:50%;background:var(--green);display:grid;place-items:center;flex:none;margin-top:3px}
+.tick svg{width:12px;height:12px}
+
+/* faq */
+.faq{max-width:860px;margin-inline:auto;display:grid}
+details{border-bottom:1px solid var(--edge);padding-block:22px}
+details:first-child{border-top:1px solid var(--edge)}
+summary{cursor:pointer;font-family:var(--display);font-stretch:108%;font-weight:700;color:var(--ink);font-size:1.25rem;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--edge);display:grid;place-items:center;color:var(--blue);font-weight:800;transition:transform .25s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin-top:12px;max-width:68ch}
+
+/* cta final */
+.final{position:relative;overflow:hidden;border-radius:34px;padding:64px;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;background:radial-gradient(circle at 85% 0%,rgba(120,190,255,.55),transparent 50%),linear-gradient(135deg,#0E3A73,#2F86E0);color:#E6EEFC}
+.final > *{min-width:0}
+.final .eyebrow{color:#CFE0FB}
+.final h2{color:#fff;margin-top:14px}
+.final .lead{color:#E6EEFC;margin-top:16px}
+.mail{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:24px;background:rgba(255,255,255,.12);border-radius:14px;padding:12px 14px}
+.mail code{font-family:var(--mono);font-weight:700;color:#fff;user-select:all;word-break:break-all}
+.mail button{font:inherit;font-weight:700;font-size:.88rem;background:#fff;color:#134AA6;border:0;border-radius:999px;padding:7px 14px;cursor:pointer}
+.formcard{background:var(--night);color:var(--text);border:1px solid var(--edge);border-radius:24px;padding:28px;display:grid;gap:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:grid;gap:6px;min-width:0}
+.field label{font-weight:700;font-size:.86rem;color:var(--ink)}
+.field input,.field select,.field textarea{font:inherit;font-size:1rem;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px;width:100%}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(90,176,248,.25)}
+.field textarea{min-height:90px;resize:vertical}
+.small{font-size:.85rem;color:var(--muted)}
+#out{display:grid;gap:10px}
+#out pre{white-space:pre-wrap;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px;font-family:var(--mono);font-size:.78rem;margin:0;max-height:240px;overflow:auto;color:var(--text)}
+.ok{color:var(--green);font-weight:700}
+
+footer{padding-block:64px 40px;margin-top:110px;border-top:1px solid var(--edge)}
+footer .cols{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:28px}
+footer .cols > div{min-width:0}
+footer h4{color:var(--ink);margin:0 0 12px;font-size:.92rem}
+footer a{color:var(--text);text-decoration:none;display:block;padding-block:3px;font-size:.93rem}
+footer a:hover{color:var(--ink)}
+.bigmark{font-family:"Montserrat",var(--font);font-weight:800;font-size:clamp(4rem,17vw,15rem);letter-spacing:-.05em;line-height:.8;margin-top:56px;color:transparent;background:linear-gradient(180deg,rgba(160,185,235,.22),rgba(160,185,235,0));-webkit-background-clip:text;background-clip:text;user-select:none}
+.legal{border-top:1px solid var(--edge);margin-top:24px;padding-top:18px;font-size:.82rem;color:var(--muted)}
+
+/* apparition au défilement (navigateurs compatibles, contenu visible sinon) */
+@supports (animation-timeline:view()){
+  .rise{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
+  @keyframes rise{from{opacity:.35;transform:translateY(36px)}to{opacity:1;transform:none}}
+}
+
+@media (max-width:1000px){
+  .roles{grid-template-columns:1fr 1fr}
+  .facts{grid-template-columns:1fr 1fr}
+  .fact:nth-child(2){border-right:0}
+  .fact:nth-child(-n+2){border-bottom:1px solid var(--edge)}
+}
+@media (max-width:900px){
+  .hero .wrap,.price-wrap,.final{grid-template-columns:1fr}
+  .links a:not(.btn){display:none}
+  .story .wrap{grid-template-columns:1fr}
+  .story .sticky{display:none}
+  .chapter{min-height:auto;opacity:1;padding-block:28px}
+  .inline-phone{display:grid;place-items:center;margin-top:18px;position:relative}
+  .inline-phone .scr{opacity:1;transform:none}
+  .stage{min-height:auto}
+  footer .cols{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  section{padding-block:72px}
+  .hero{padding-block:44px 24px}
+  .float{display:none}
+  .tilt{transform:none}
+  .device{width:min(280px,100%)}
+  .scr{font-size:14px;padding:46px 13px 14px;gap:9px}
+  .roles,.row2,.facts{grid-template-columns:1fr}
+  .fact{border-right:0;border-bottom:1px solid var(--edge);padding:30px 4px}
+  .fact:last-child{border-bottom:0}
+  .final{padding:28px;border-radius:24px}
+  .price{padding:32px 22px}
+  .manifest{padding-block:80px 30px}
+  footer .cols{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+
+/* ===== Version 4 : mini-film de présentation et synchronisation d'équipe ===== */
+.nw{font-family:var(--mono);font-size:.6rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--orange);color:#1A0E05;border-radius:999px;padding:2px 8px;margin-left:7px;vertical-align:2px}
+.eyebrow .nw{margin:0 8px 0 0}
+.av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--c,var(--blue));color:#06101F;font-weight:800;font-size:.95rem;font-style:normal}
+
+/* mini-film */
+.film{padding-block:96px 20px}
+.film .head{margin-bottom:30px}
+.player{position:relative;overflow:hidden;border-radius:28px;border:1px solid var(--edge);aspect-ratio:16/9;container-type:size;background:radial-gradient(ellipse 55% 70% at 78% 18%,rgba(90,176,248,.24),transparent 70%),radial-gradient(ellipse 40% 55% at 8% 100%,rgba(245,154,27,.15),transparent 70%),var(--night-2);box-shadow:0 60px 120px -50px rgba(0,0,0,.95),0 0 100px -30px var(--glow)}
+.player::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(160,185,235,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(160,185,235,.05) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,#000,transparent 90%);mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,#000,transparent 90%);pointer-events:none}
+.segs{position:absolute;z-index:5;top:3.2cqh;left:3cqw;right:3cqw;display:flex;gap:6px}
+.segs button{flex:1;padding:8px 0;background:none;border:0;cursor:pointer}
+.segs button i{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden}
+.segs button b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--orange))}
+.scene{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4cqw;padding:13cqh 6cqw 15cqh;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+.scene.on{opacity:1;visibility:visible}
+.scene > *{min-width:0}
+.tm{font-family:var(--mono);font-weight:700;color:var(--orange);font-size:clamp(11px,1.5cqw,17px);letter-spacing:.14em}
+.scene h3{font-size:clamp(22px,5cqw,68px);font-weight:900;font-stretch:118%;letter-spacing:-.03em;line-height:.98;margin-top:2cqh}
+.scene h3 em{font-style:normal;color:transparent;background:linear-gradient(90deg,#5AB0F8,#B5DCFF);-webkit-background-clip:text;background-clip:text}
+.scene h3 strong{color:var(--orange);font-weight:900}
+.scene .tx p{font-size:clamp(13px,1.85cqw,21px);line-height:1.45;margin-top:2.6cqh;max-width:34ch}
+.scene.on .tx > *{animation:fin .7s both}
+.scene.on .tx > :nth-child(2){animation-delay:.15s}
+.scene.on .tx > :nth-child(3){animation-delay:.35s}
+.scene.on .tx > :nth-child(4){animation-delay:.6s}
+@keyframes fin{from{opacity:0;transform:translateY(18px)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}}
+.player.paused .scene *{animation-play-state:paused!important}
+.vz{font-size:clamp(8px,1.22cqw,16px);display:grid;place-items:center}
+.pctl{position:absolute;z-index:5;left:3cqw;right:3cqw;bottom:3.4cqh;display:flex;align-items:center;gap:12px}
+.pb{width:42px;height:42px;border-radius:50%;border:1px solid var(--edge);background:rgba(15,24,44,.8);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none;transition:border-color .2s,transform .2s}
+.pb:hover{border-color:var(--blue);transform:scale(1.06)}
+.pb svg{width:16px;height:16px;grid-area:1/1}
+.pb .i-pause,.pb .i-again{display:none}
+.pb.is-playing .i-play{display:none}.pb.is-playing .i-pause{display:block}
+.player.ended .pb .i-play{display:none}.player.ended .pb .i-again{display:block}
+.plab{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--ink);letter-spacing:.06em}
+.pmute{margin-left:auto;font-size:.76rem;color:var(--muted)}
+
+/* plan 1 : le planning entre dans le téléphone */
+.v1{display:flex;align-items:center;justify-content:center;gap:2.4em}
+.files{display:grid;gap:1.2em}
+.fcard{display:flex;gap:.9em;align-items:center;background:var(--panel);border:1px solid var(--edge);border-radius:1.1em;padding:1em 1.3em 1em 1em;box-shadow:0 1.5em 3em -1.5em rgba(0,0,0,.8)}
+.fcard b{display:block;color:var(--ink);font-size:1.05em;line-height:1.2}
+.fcard small{font-size:.82em;color:var(--muted)}
+.fx{font-family:var(--mono);font-weight:700;font-size:.8em;background:#2F86E0;color:#fff;border-radius:.5em;padding:.9em .5em;flex:none}
+.fx.g{background:#1F9D6B}
+.scene.on .fcard{animation:feed 2.6s .5s both}
+.scene.on .fcard.f2{animation-delay:1s}
+@keyframes feed{0%{opacity:0;transform:translateX(-3em)}18%,62%{opacity:1;transform:none}100%{opacity:0;transform:translateX(11em) scale(.55)}}
+.mph{width:13.5em;height:24em;border-radius:2.2em;padding:.7em;background:linear-gradient(160deg,#2A3350,#0B0F1A 40%);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 0 5em -1em var(--glow);flex:none}
+.mscr{height:100%;border-radius:1.6em;background:var(--paper);padding:2.2em .9em .9em;display:grid;gap:.7em;align-content:start}
+.mt{color:var(--paper-ink);font-size:1.1em;font-weight:900}
+.mr{background:#fff;border:1px solid var(--paper-line);border-radius:.8em;padding:.75em;display:grid;gap:.55em}
+.mr span{height:.55em;border-radius:.4em;background:#C9D4E6;width:70%}
+.mr i{display:block;height:.45em;border-radius:.4em;background:#2F86E0}
+.scene.on .mr{animation:fin .5s both}
+.scene.on .mr:nth-of-type(1){animation-delay:2.5s}.scene.on .mr:nth-of-type(2){animation-delay:2.8s}.scene.on .mr:nth-of-type(3){animation-delay:3.1s}.scene.on .mr:nth-of-type(4){animation-delay:3.4s}
+
+/* plans 2 et 4 : schémas */
+.vz svg{width:min(100%,34em);height:auto;display:block;overflow:visible}
+.vz svg text{font-family:var(--font);font-weight:800;text-anchor:middle;fill:#06101F}
+.vz svg .cap{fill:var(--text);font-weight:600;font-size:13px}
+.vz svg .capm{fill:var(--muted);font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em}
+.vz svg .ln path{fill:none;stroke:rgba(160,185,235,.45);stroke-width:2;stroke-dasharray:1;stroke-linecap:round}
+.vz svg .nd{transform-box:fill-box;transform-origin:center}
+.scene.on .ln path{animation:draw .7s both}
+@keyframes draw{from{stroke-dashoffset:1}}
+.scene.on .orbit .n0{animation:pop .6s .3s both}
+.scene.on .orbit .ln path:nth-child(1){animation-delay:1.1s}.scene.on .orbit .n1{animation:pop .5s 1.6s both}
+.scene.on .orbit .ln path:nth-child(2){animation-delay:1.9s}.scene.on .orbit .n2{animation:pop .5s 2.4s both}
+.scene.on .orbit .ln path:nth-child(3){animation-delay:2.7s}.scene.on .orbit .n3{animation:pop .5s 3.2s both}
+.scene.on .orbit .capm{animation:fin .6s 3.8s both}
+
+/* plan 3 : chacun relève */
+.v3{width:100%;gap:1.1em;place-items:stretch}
+.sl{background:var(--panel);border:1px solid var(--edge);border-radius:1.2em;padding:1em 1.2em 1.3em;display:grid;gap:.9em}
+.sl-h{display:flex;align-items:center;gap:.8em}
+.sl-h .av{width:2.6em;height:2.6em;font-size:1em}
+.sl-h div{flex:1;min-width:0;line-height:1.2}
+.sl-h div b{display:block;color:var(--ink);font-size:1.05em}
+.sl-h small{font-size:.82em;color:var(--muted)}
+.sl-h > b{font-family:var(--display);font-stretch:115%;font-weight:900;font-size:1.7em;color:var(--ink);font-variant-numeric:tabular-nums}
+.sl-r{height:.6em;border-radius:.6em;background:rgba(160,185,235,.16)}
+.sl-r i{display:block;position:relative;height:100%;border-radius:.6em;background:var(--c)}
+.sl-r i::after{content:"";position:absolute;right:-.8em;top:50%;width:1.6em;height:1.6em;margin-top:-.8em;border-radius:50%;background:#fff;border:.3em solid var(--c);box-sizing:border-box}
+.scene.on .sl{animation:fin .6s both}
+.scene.on .sl:nth-child(2){animation-delay:.25s}.scene.on .sl:nth-child(3){animation-delay:.5s}
+.scene.on .sl-r i{animation:grow 1.6s .8s both cubic-bezier(.2,.7,.2,1)}
+.scene.on .sl:nth-child(2) .sl-r i{animation-delay:1.7s}.scene.on .sl:nth-child(3) .sl-r i{animation-delay:2.6s}
+@keyframes grow{from{width:0}}
+
+/* plan 4 : tout se rejoint */
+.conv .src{animation:none}
+.conv .dot{transform-box:fill-box}
+.scene.on .conv .ln path{animation-delay:.3s}
+.scene.on .conv .dot{animation:fly 1.1s both cubic-bezier(.5,0,.3,1)}
+.scene.on .conv .d1{animation-delay:1.2s}.scene.on .conv .d3{animation-delay:1.7s}.scene.on .conv .d2{animation-delay:3.4s}
+@keyframes fly{0%{opacity:0;transform:translate(var(--dx),var(--dy))}12%{opacity:1}88%{opacity:1}100%{opacity:0;transform:none}}
+.conv .dot{opacity:0}
+.conv .rf{fill:none;stroke:#2F86E0;stroke-width:14;stroke-linecap:round}
+.scene.on .conv .rf{animation:rf 3s 1.6s both cubic-bezier(.3,.6,.2,1)}
+@keyframes rf{from{stroke-dashoffset:190}}
+.scene.on .conv .off{animation:gone .5s 3.2s both}
+@keyframes gone{to{opacity:0}}
+.conv .big{fill:var(--ink);font-family:var(--display);font-size:38px;font-weight:900}
+
+/* plan 5 : le rapport part */
+.v5{display:flex;align-items:center;justify-content:center;gap:2em}
+.pdf{position:relative;width:16em;background:var(--paper);border-radius:1em;padding:1.1em;display:grid;gap:.8em;box-shadow:0 2em 4em -1.5em rgba(0,0,0,.9)}
+.pdf .h{display:flex;justify-content:space-between;border-bottom:.15em solid var(--paper-ink);padding-bottom:.5em;font-size:.72em;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--paper-muted)}
+.pdf svg{width:100%}
+.pdf .th{display:flex;gap:.4em}
+.pdf .th i{width:2.6em;height:2.6em;border-radius:.5em;background:linear-gradient(135deg,#B9C6DA,#7F8FAA)}
+.pdf .th i:nth-child(2){background:linear-gradient(135deg,#D7C3A8,#9C8566)}
+.pdf .th i:nth-child(3){background:linear-gradient(135deg,#9FB7A6,#5E7A68)}
+.plane{position:absolute;right:-1.4em;top:-1.4em;width:3.6em;height:3.6em;border-radius:50%;background:var(--orange);display:grid;place-items:center;box-shadow:0 0 0 .5em rgba(245,154,27,.2)}
+.plane svg{width:1.6em;height:1.6em}
+.scene.on .pdf{animation:fin .7s .2s both}
+.scene.on .plane{animation:pop .5s 1.1s both}
+.dest{display:grid;gap:.7em}
+.dest span{display:flex;align-items:center;gap:.6em;background:var(--panel);border:1px solid var(--edge);border-radius:999px;padding:.55em 1.1em .55em .6em;color:var(--ink);font-weight:700;font-size:.95em;white-space:nowrap}
+.dest span::before{content:"✓";width:1.6em;height:1.6em;border-radius:50%;background:var(--green);color:#04130D;display:grid;place-items:center;font-size:.8em;font-weight:900;flex:none}
+.scene.on .dest span{animation:fin .5s both}
+.scene.on .dest span:nth-child(1){animation-delay:1.8s}.scene.on .dest span:nth-child(2){animation-delay:2.3s}.scene.on .dest span:nth-child(3){animation-delay:2.8s}.scene.on .dest span:nth-child(4){animation-delay:3.5s}
+.dest span:last-child{border-color:rgba(245,154,27,.6)}
+
+/* plan 6 : conclusion */
+.scene.s6{grid-template-columns:1fr;justify-items:center;text-align:center;align-content:center;gap:0}
+.scene.s6 .tx{display:grid;justify-items:center}
+.scene.s6 img{height:clamp(30px,6cqw,70px);width:auto}
+.scene.s6 h3{margin-top:4cqh;max-width:16ch}
+.scene.s6 .tx p{max-width:44ch}
+.scene.s6 .btn{margin-top:4cqh}
+
+/* équipe : démonstration en direct */
+.team{position:relative;overflow-x:clip}
+.team::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 50% 40% at 80% 30%,rgba(90,176,248,.13),transparent 70%);pointer-events:none}
+.team .wrap{position:relative}
+.sync{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(90px,.55fr) 310px;align-items:center}
+.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.wires path{fill:none;stroke:rgba(160,185,235,.28);stroke-width:2;stroke-dasharray:3 7;stroke-linecap:round}
+.wires path.off{stroke:rgba(245,154,27,.5);stroke-dasharray:2 12}
+.crew{display:grid;gap:16px;position:relative;z-index:1}
+.pc{background:linear-gradient(180deg,var(--panel),var(--night-2));border:1px solid var(--edge);border-radius:20px;padding:18px 20px 14px;display:grid;gap:10px;transition:border-color .3s,box-shadow .3s}
+.pc.sending{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 18%,transparent)}
+.pc.off{border-color:rgba(245,154,27,.55);border-style:dashed}
+.pc-h{display:flex;align-items:center;gap:12px}
+.pc-h > div{flex:1;min-width:0;line-height:1.25}
+.pc-h b{display:block;color:var(--ink)}
+.pc-h small{font-size:.8rem;color:var(--muted)}
+.net{font:inherit;font-size:.76rem;font-weight:700;display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;border:1px solid var(--edge);background:rgba(255,255,255,.04);color:var(--ink);cursor:pointer;flex:none}
+.net i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.net[aria-pressed="false"] i{background:var(--orange);box-shadow:none}
+.net:hover{border-color:var(--blue)}
+.pc-t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600;color:var(--ink)}
+.pc-t b{font-family:var(--display);font-stretch:115%;font-weight:900;font-size:1.5rem;font-variant-numeric:tabular-nums}
+.rg{--v:40%;appearance:none;-webkit-appearance:none;width:100%;height:30px;margin:0;background:transparent;cursor:pointer}
+.rg::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--c) var(--v),rgba(160,185,235,.16) var(--v))}
+.rg::-moz-range-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--c) var(--v),rgba(160,185,235,.16) var(--v))}
+.rg::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:5px solid var(--c);margin-top:-9px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.rg::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:5px solid var(--c)}
+.pc-s{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted)}
+.pc-s i{width:7px;height:7px;border-radius:50%;background:var(--green);flex:none}
+.pc.off .pc-s{color:var(--orange)}.pc.off .pc-s i{background:var(--orange)}
+.pc.sending .pc-s i{background:var(--c);animation:blink .5s infinite alternate}
+@keyframes blink{to{opacity:.2}}
+.hubcol{grid-column:3;position:relative;display:grid;place-items:center;z-index:1}
+.hubcol .glow{position:absolute;width:120%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 65%);filter:blur(24px);opacity:.7}
+.hubcol .device{width:100%;transition:box-shadow .4s}
+.hubcol .device.hit{box-shadow:0 0 0 1px rgba(255,255,255,.08),0 50px 100px -30px rgba(0,0,0,.9),0 0 110px 0 var(--glow)}
+.gring{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;background:#fff;border:1px solid var(--paper-line);border-radius:14px;padding:11px}
+.gring svg{width:78px;height:78px}
+.gring circle{transition:stroke-dasharray .6s cubic-bezier(.2,.7,.2,1)}
+.gring p{font-size:.7rem;color:var(--paper-muted);line-height:1.35}
+.gring p b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.cr{display:grid;grid-template-columns:26px 1fr 54px 38px;gap:8px;align-items:center;font-size:.72rem;font-weight:700;background:#fff;border:1px solid var(--paper-line);border-radius:12px;padding:7px 9px;transition:opacity .3s}
+.cr .av{width:26px;height:26px;font-size:.7rem}
+.cr .nm{line-height:1.15;min-width:0}
+.cr .nm small{display:block;font-weight:500;font-size:.62rem;color:var(--paper-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr .bar{height:6px;border-radius:6px;background:#E4EAF3;overflow:hidden}
+.cr .bar i{display:block;height:100%;background:var(--c);transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.cr > b{text-align:right;font-variant-numeric:tabular-nums}
+.cr.wait{border-style:dashed;border-color:#E0A021}
+.cr.wait .nm small{color:#B07A0E}
+.feed{display:grid;gap:3px;min-height:54px;align-content:start}
+.feed span{font-size:.58rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--paper-muted)}
+.feed p{font-size:.68rem;line-height:1.35;color:var(--paper-ink);animation:fin .4s both}
+.feed p:nth-of-type(n+2){color:var(--paper-muted)}
+
+/* rôles */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:80px}
+.rc{position:relative;overflow:hidden;border-radius:26px;padding:36px;border:1px solid var(--edge);background:linear-gradient(180deg,var(--panel),var(--night-2));display:grid;gap:14px;align-content:start}
+.rc::after{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%)}
+.rc .tag{font-family:var(--mono);font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+.rc h3{font-size:clamp(1.7rem,3vw,2.4rem);font-weight:900;font-stretch:115%;letter-spacing:-.02em;line-height:1.05}
+.rc ul{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:11px}
+.rc li{display:flex;gap:12px;align-items:flex-start}
+.rc li::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--c);flex:none;margin-top:.6em}
+.rc li.no{color:var(--muted)}
+.rc li.no::before{background:none;border:1.5px solid var(--muted)}
+
+/* autres nouveautés */
+.trio{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:16px;margin-top:16px}
+.tile{border-radius:26px;padding:30px;border:1px solid var(--edge);background:var(--night-2);display:grid;gap:12px;align-content:start;min-width:0}
+.tile h3{font-size:1.45rem;font-weight:800;font-stretch:110%;line-height:1.1}
+.tile .tag{font-family:var(--mono);font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange)}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.crumbs button{font:inherit;font-size:.82rem;font-weight:700;padding:7px 12px;border-radius:999px;border:1px solid var(--edge);background:transparent;color:var(--muted);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.crumbs button.on{background:var(--blue);border-color:var(--blue);color:#06101F}
+.crumbs button:hover{border-color:var(--blue)}
+.crumbs em{font-style:normal;color:var(--muted)}
+.tres{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:14px 18px}
+.tres > b{font-family:var(--display);font-stretch:118%;font-weight:900;font-size:2.6rem;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;min-width:2.4ch;text-align:right}
+.tres > b small{display:block;font-family:var(--font);font-stretch:100%;font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:4px}
+.tres ul{list-style:none;padding:0;margin:0;display:grid;gap:4px;font-size:.86rem;min-width:0}
+.tres li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.accts{display:grid;gap:8px;margin-top:6px}
+.accts div{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:8px 12px;font-size:.86rem;font-weight:600;color:var(--ink)}
+.accts .av{width:26px;height:26px;font-size:.7rem}
+.accts em{margin-left:auto;font-style:normal;font-size:.7rem;font-weight:800;border-radius:999px;padding:3px 10px;background:rgba(43,196,138,.15);color:var(--green)}
+.accts .lock{opacity:.75}
+.accts .lock em{background:rgba(255,93,77,.15);color:var(--late)}
+.queue{display:grid;gap:8px;margin-top:6px}
+.queue div{display:flex;justify-content:space-between;gap:10px;align-items:center;border-radius:12px;padding:9px 12px;font-size:.84rem;font-weight:600;color:var(--ink);background:var(--panel);border:1px dashed rgba(245,154,27,.55)}
+.queue div:last-child{border:1px solid rgba(43,196,138,.5)}
+.queue em{font-style:normal;font-family:var(--mono);font-size:.68rem;font-weight:700;color:var(--orange)}
+.queue div:last-child em{color:var(--green)}
+
+/* écran équipe du récit */
+.tmr{display:grid;grid-template-columns:28px 1fr auto;gap:9px;align-items:center;background:#fff;border:1px solid var(--paper-line);border-radius:12px;padding:8px 10px}
+.tmr .av{width:28px;height:28px;font-size:.72rem}
+.tmr div{line-height:1.15;min-width:0}
+.tmr b{font-size:.8rem;display:block}
+.tmr small{font-size:.64rem;color:var(--paper-muted)}
+.tmr em{font-style:normal;font-weight:900;color:#2F86E0;font-size:.86rem;font-variant-numeric:tabular-nums}
+
+@media (max-width:1000px){
+  .trio{grid-template-columns:1fr 1fr}
+  .trio .tile:first-child{grid-column:1/-1}
+}
+@media (max-width:900px){
+  .sync{grid-template-columns:1fr;gap:28px}
+  .hubcol{grid-column:1}
+  .hubcol .device{width:min(310px,100%)}
+  .wires{display:none}
+  .hubcol .glow{width:100%}
+  .duo{grid-template-columns:1fr;margin-top:56px}
+}
+@media (max-width:700px){
+  .player{aspect-ratio:4/5;border-radius:22px}
+  .scene{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-items:start;gap:2cqh;padding:10cqh 6cqw 13cqh}
+  .scene h3{font-size:clamp(22px,8.4cqw,46px);margin-top:1.4cqh}
+  .scene .tx p{font-size:clamp(13px,3.9cqw,18px);margin-top:1.6cqh}
+  .tm{font-size:clamp(10px,3cqw,14px)}
+  .vz{font-size:clamp(7px,2.5cqw,14px);align-self:center}
+  .v3{font-size:clamp(7px,2.2cqw,13px);align-self:start}
+  .mph{height:19em}
+  .scene.s6{grid-template-rows:1fr}
+  .scene.s6 img{height:clamp(28px,10cqw,54px)}
+  .pmute{display:none}
+  .film{padding-block:64px 10px}
+}
+@media (max-width:560px){
+  .trio{grid-template-columns:1fr}
+  .rc{padding:26px 22px}
+  .tile{padding:24px 20px}
+  .pc{padding:16px 16px 12px}
+}
+</style>
+
+</head>
+<body>
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+<div class="clock" id="clock" hidden aria-hidden="true">
+  <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/><g stroke="currentColor" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"><line x1="20" y1="3.5" x2="20" y2="6"/><line x1="36.5" y1="20" x2="34" y2="20"/><line x1="20" y1="36.5" x2="20" y2="34"/><line x1="3.5" y1="20" x2="6" y2="20"/></g><line id="hH" x1="20" y1="20" x2="20" y2="11" stroke="#F59A1B" stroke-width="3" stroke-linecap="round"/><line id="hM" x1="20" y1="20" x2="20" y2="6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="20" r="2.2" fill="#F59A1B"/></svg>
+  <div><b id="cTime">06:45</b><span id="cLabel">Le café, le planning</span></div>
+</div>
+
+<header class="nav pad">
+  <div class="wrap">
+    <a class="logo" href="#accueil" aria-label="Avséo, accueil"><img src="data:image/png;base64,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" alt="Avséo" width="150" height="32" style="display:block;height:32px;width:auto"></a>
+    <nav class="links" aria-label="Menu">
+      <a href="#histoire">Comment ça marche</a>
+      <a href="#equipe">Équipe<span class="nw">Nouveau</span></a>
+      <a href="#metiers">Métiers</a>
+      <a href="#tarif">Tarif</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn btn-o" href="#essai" data-demande="Essai gratuit">Essai gratuit</a>
+    </nav>
+  </div>
+  <div class="dayline" aria-hidden="true">
+    <div class="wrap">
+      <div class="dl-track" id="dl"><i class="tk maj" style="left:0.000%"><span>6h</span></i><i class="tk" style="left:8.333%"><span>7h</span></i><i class="tk maj" style="left:16.667%"><span>8h</span></i><i class="tk" style="left:25.000%"><span>9h</span></i><i class="tk maj" style="left:33.333%"><span>10h</span></i><i class="tk" style="left:41.667%"><span>11h</span></i><i class="tk maj" style="left:50.000%"><span>12h</span></i><i class="tk" style="left:58.333%"><span>13h</span></i><i class="tk maj" style="left:66.667%"><span>14h</span></i><i class="tk" style="left:75.000%"><span>15h</span></i><i class="tk maj" style="left:83.333%"><span>16h</span></i><i class="tk" style="left:91.667%"><span>17h</span></i><i class="tk maj" style="left:100.000%"><span>18h</span></i><div class="dl-fill"></div><div class="dl-cur"><em id="dlT">06:45</em></div></div>
+    </div>
+  </div>
+</header>
+
+<main id="accueil">
+  <div class="hero pad" data-time="06:45" data-label="Le café, le planning">
+    <div class="wrap">
+      <div>
+        <a class="badge-new" href="#equipe"><b>Nouveau</b>Synchronisation d'équipe : relevez l'avancement à plusieurs →</a>
+        <span class="guard">Le gardien du temps de vos chantiers</span>
+        <h1 style="margin-top:14px"><span class="l">Relevez.</span><span class="l b">Rapportez.</span><span class="l o">C'est envoyé.</span></h1>
+        <p class="lead">Avséo reprend votre planning MS Project ou Excel. Sur le chantier, vous relevez l'avancement de chaque tâche d'un geste, seul ou en équipe, avec une note ou une photo, et le rapport d'avancement part depuis votre téléphone. Au bureau, le planning se met à jour sans ressaisie.</p>
+        <div class="cta">
+          <a class="btn btn-o" href="#essai" data-demande="Essai gratuit">Essayer gratuitement 1 mois<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-g" href="#presentation" data-film><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Voir la présentation · 40 s</a>
+        </div>
+        <p class="trial"><b>1 mois offert</b>, puis 9,99 € HT / mois. iPhone et Android.</p>
+      </div>
+      <div>
+        <div class="stage" id="stage">
+          <svg class="dial" viewBox="0 0 600 600" aria-hidden="true">
+            <circle cx="300" cy="300" r="290" class="ring"/>
+            <circle cx="300" cy="300" r="270" class="ring2"/>
+            <g class="ticks"><line x1="300.0" y1="30.0" x2="300.0" y2="60.0" class="h"/><line x1="328.2" y1="31.5" x2="327.0" y2="43.4"/><line x1="356.1" y1="35.9" x2="353.6" y2="47.6"/><line x1="383.4" y1="43.2" x2="379.7" y2="54.6"/><line x1="409.8" y1="53.3" x2="404.9" y2="64.3"/><line x1="435.0" y1="66.2" x2="420.0" y2="92.2" class="h"/><line x1="458.7" y1="81.6" x2="451.6" y2="91.3"/><line x1="480.7" y1="99.4" x2="472.6" y2="108.3"/><line x1="500.6" y1="119.3" x2="491.7" y2="127.4"/><line x1="518.4" y1="141.3" x2="508.7" y2="148.4"/><line x1="533.8" y1="165.0" x2="507.8" y2="180.0" class="h"/><line x1="546.7" y1="190.2" x2="535.7" y2="195.1"/><line x1="556.8" y1="216.6" x2="545.4" y2="220.3"/><line x1="564.1" y1="243.9" x2="552.4" y2="246.4"/><line x1="568.5" y1="271.8" x2="556.6" y2="273.0"/><line x1="570.0" y1="300.0" x2="540.0" y2="300.0" class="h"/><line x1="568.5" y1="328.2" x2="556.6" y2="327.0"/><line x1="564.1" y1="356.1" x2="552.4" y2="353.6"/><line x1="556.8" y1="383.4" x2="545.4" y2="379.7"/><line x1="546.7" y1="409.8" x2="535.7" y2="404.9"/><line x1="533.8" y1="435.0" x2="507.8" y2="420.0" class="h"/><line x1="518.4" y1="458.7" x2="508.7" y2="451.6"/><line x1="500.6" y1="480.7" x2="491.7" y2="472.6"/><line x1="480.7" y1="500.6" x2="472.6" y2="491.7"/><line x1="458.7" y1="518.4" x2="451.6" y2="508.7"/><line x1="435.0" y1="533.8" x2="420.0" y2="507.8" class="h"/><line x1="409.8" y1="546.7" x2="404.9" y2="535.7"/><line x1="383.4" y1="556.8" x2="379.7" y2="545.4"/><line x1="356.1" y1="564.1" x2="353.6" y2="552.4"/><line x1="328.2" y1="568.5" x2="327.0" y2="556.6"/><line x1="300.0" y1="570.0" x2="300.0" y2="540.0" class="h"/><line x1="271.8" y1="568.5" x2="273.0" y2="556.6"/><line x1="243.9" y1="564.1" x2="246.4" y2="552.4"/><line x1="216.6" y1="556.8" x2="220.3" y2="545.4"/><line x1="190.2" y1="546.7" x2="195.1" y2="535.7"/><line x1="165.0" y1="533.8" x2="180.0" y2="507.8" class="h"/><line x1="141.3" y1="518.4" x2="148.4" y2="508.7"/><line x1="119.3" y1="500.6" x2="127.4" y2="491.7"/><line x1="99.4" y1="480.7" x2="108.3" y2="472.6"/><line x1="81.6" y1="458.7" x2="91.3" y2="451.6"/><line x1="66.2" y1="435.0" x2="92.2" y2="420.0" class="h"/><line x1="53.3" y1="409.8" x2="64.3" y2="404.9"/><line x1="43.2" y1="383.4" x2="54.6" y2="379.7"/><line x1="35.9" y1="356.1" x2="47.6" y2="353.6"/><line x1="31.5" y1="328.2" x2="43.4" y2="327.0"/><line x1="30.0" y1="300.0" x2="60.0" y2="300.0" class="h"/><line x1="31.5" y1="271.8" x2="43.4" y2="273.0"/><line x1="35.9" y1="243.9" x2="47.6" y2="246.4"/><line x1="43.2" y1="216.6" x2="54.6" y2="220.3"/><line x1="53.3" y1="190.2" x2="64.3" y2="195.1"/><line x1="66.2" y1="165.0" x2="92.2" y2="180.0" class="h"/><line x1="81.6" y1="141.3" x2="91.3" y2="148.4"/><line x1="99.4" y1="119.3" x2="108.3" y2="127.4"/><line x1="119.3" y1="99.4" x2="127.4" y2="108.3"/><line x1="141.3" y1="81.6" x2="148.4" y2="91.3"/><line x1="165.0" y1="66.2" x2="180.0" y2="92.2" class="h"/><line x1="190.2" y1="53.3" x2="195.1" y2="64.3"/><line x1="216.6" y1="43.2" x2="220.3" y2="54.6"/><line x1="243.9" y1="35.9" x2="246.4" y2="47.6"/><line x1="271.8" y1="31.5" x2="273.0" y2="43.4"/></g>
+            <g class="nums"><text x="300.0" y="97.0">12</text><text x="406.0" y="125.4">1</text><text x="483.6" y="203.0">2</text><text x="512.0" y="309.0">3</text><text x="483.6" y="415.0">4</text><text x="406.0" y="492.6">5</text><text x="300.0" y="521.0">6</text><text x="194.0" y="492.6">7</text><text x="116.4" y="415.0">8</text><text x="88.0" y="309.0">9</text><text x="116.4" y="203.0">10</text><text x="194.0" y="125.4">11</text></g>
+            <path id="dArc" class="arc" d=""/>
+            <line id="dH" x1="300" y1="300" x2="300" y2="150" class="hh" transform="rotate(202.5 300 300)"/>
+            <line id="dM" x1="300" y1="320" x2="300" y2="70" class="mh" transform="rotate(270 300 300)"/>
+            <circle cx="300" cy="300" r="9" class="hub"/>
+          </svg>
+                    <div class="device tilt" id="tilt">
+            <div class="scr" role="group" aria-label="Aperçu interactif de l'écran de relevé">
+              <p class="s-top">Relevé</p>
+              <div><p class="s-title">Réhabilitation bureaux</p><p class="s-sub">Relevé du 26/09/2026</p></div>
+              <span class="s-lot">Lot · Gros œuvre</span>
+              <div class="task live">
+                <div class="t-row"><span class="t-name">Élévation murs R+1</span><span class="t-pct" id="pct">40 %</span></div>
+                <p class="t-dates">Prévu du 07/09 au 02/10</p>
+                <div class="track">
+                  <div class="rail"><div class="fill" id="fill"></div></div>
+                  <span class="ghost" data-label="prévu 75 %" style="left:75%"></span>
+                  <input type="range" id="slider" min="0" max="100" step="5" value="40" aria-label="Avancement réel de la tâche Élévation murs R+1">
+                </div>
+                <span class="chip" id="chip">En retard −35 % · 7 j</span>
+              </div>
+              <div class="task">
+                <div class="t-row"><span class="t-name">Dalle haute RDC</span><span class="t-pct">100 %</span></div>
+                <p class="t-dates">Prévu du 24/08 au 04/09</p>
+                <span class="chip g">Terminé</span>
+              </div>
+              <div class="task">
+                <div class="t-row"><span class="t-name">Escaliers béton</span><span class="t-pct">15 %</span></div>
+                <p class="t-dates">Prévu du 21/09 au 16/10</p>
+                <span class="chip g">Dans les temps</span>
+              </div>
+              <div class="s-note"><i aria-hidden="true"></i><span>Grue immobilisée 2 jours, reprise lundi. 2 photos.</span></div>
+              <div class="s-tabs" aria-hidden="true"><span>Projets</span><b>Relevé</b><span>Synthèse</span><span>Rapport</span><span>Synchro</span></div>
+            </div>
+          </div>
+          <div class="float a" aria-hidden="true"><span class="dot" style="background:var(--ghost)"></span><div>Repère prévu<small>d'après le planning</small></div></div>
+          <div class="float b" aria-hidden="true"><span class="dot" style="background:var(--green)"></span><div>Équipe synchronisée<small>3 opérateurs de relevé d'avancement, 1 avancement</small></div></div>
+          <div class="float c" aria-hidden="true"><span class="dot" style="background:var(--orange)"></span><div>Note + 2 photos<small>sur la tâche relevée</small></div></div>
+        </div>
+        <p class="hint">Essayez : faites glisser le curseur bleu.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="marquee" aria-label="MS Project, Excel, iPhone, Android, synchronisation d'équipe">
+    <div class="row" aria-hidden="true">
+      <span>MS Project</span><span>Excel .xlsx</span><span>iPhone</span><span>Android</span><span>Hors ligne</span><span>Rapport PDF par mail</span><span>Ligne d'avancement</span><span>Notes et photos</span><span>Synchronisation d'équipe</span><span>Rôles pilote et opérateur de relevé d'avancement</span><span>Recherche par arborescence</span>
+      <span>MS Project</span><span>Excel .xlsx</span><span>iPhone</span><span>Android</span><span>Hors ligne</span><span>Rapport PDF par mail</span><span>Ligne d'avancement</span><span>Notes et photos</span><span>Synchronisation d'équipe</span><span>Rôles pilote et opérateur de relevé d'avancement</span><span>Recherche par arborescence</span>
+    </div>
+  </div>
+
+  <div class="film pad" id="presentation">
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow">La présentation · 40 secondes</span>
+        <h2>Une journée, une équipe,<br>quarante secondes</h2>
+      </div>
+      <div class="player paused" id="player" role="group" aria-label="Présentation animée d'Avséo en six plans">
+        <div class="segs"></div>
+
+        <div class="scene on" data-name="Le planning">
+          <div class="tx"><span class="tm">07:30 · AU BUREAU</span><h3>Votre planning entre <em>dans le téléphone.</em></h3><p>MS Project ou Excel. Les tâches arrivent rangées par lot, comme au bureau.</p></div>
+          <div class="vz v1" aria-hidden="true">
+            <div class="files">
+              <div class="fcard"><span class="fx">XML</span><div><b>Planning chantier</b><small>MS Project · 214 tâches</small></div></div>
+              <div class="fcard f2"><span class="fx g">XLSX</span><div><b>Planning des lots</b><small>Excel · 96 tâches</small></div></div>
+            </div>
+            <div class="mph"><div class="mscr"><b class="mt">Mes chantiers</b>
+              <div class="mr"><span></span><i style="width:38%"></i></div>
+              <div class="mr"><span style="width:55%"></span><i style="width:72%"></i></div>
+              <div class="mr"><span style="width:62%"></span><i style="width:12%"></i></div>
+              <div class="mr"><span style="width:48%"></span><i style="width:54%"></i></div>
+            </div></div>
+          </div>
+        </div>
+
+        <div class="scene" data-name="L'équipe">
+          <div class="tx"><span class="tm">07:45 · NOUVEAU</span><h3>Le pilote partage le chantier <em>avec son équipe.</em></h3><p>Deux rôles. Le pilote tient le planning, les opérateurs de relevé d'avancement relèvent leur zone.</p></div>
+          <div class="vz" aria-hidden="true">
+            <svg class="orbit" viewBox="0 0 420 330">
+              <g class="ln"><path pathLength="1" d="M210 120 L70 235"/><path pathLength="1" d="M210 120 L210 245"/><path pathLength="1" d="M210 120 L350 235"/></g>
+              <text class="capm" x="210" y="48">IMPORTE · PARTAGE · RENVOIE</text>
+              <g class="nd n0"><circle cx="210" cy="110" r="42" fill="#F59A1B"/><text x="210" y="117" font-size="19">Pilote</text></g>
+              <g class="nd n1"><circle cx="70" cy="250" r="28" fill="#5AB0F8"/><text x="70" y="258" font-size="22">K</text><text class="cap" x="70" y="304">Gros œuvre</text></g>
+              <g class="nd n2"><circle cx="210" cy="262" r="28" fill="#2BC48A"/><text x="210" y="270" font-size="22">L</text><text class="cap" x="210" y="316">Électricité</text></g>
+              <g class="nd n3"><circle cx="350" cy="250" r="28" fill="#F2B53A"/><text x="350" y="258" font-size="22">P</text><text class="cap" x="350" y="304">Peinture</text></g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="scene" data-name="Le relevé">
+          <div class="tx"><span class="tm">08:30 · SUR LE CHANTIER</span><h3>Chacun relève sa zone. <strong>D'un geste.</strong></h3><p>Un curseur par tâche, une note, une photo. Même sans réseau.</p></div>
+          <div class="vz v3" aria-hidden="true">
+            <div class="sl" style="--c:#5AB0F8"><div class="sl-h"><span class="av">T</span><div><b>Élévation murs R+1</b><small>Tony · Gros œuvre</small></div><b data-count="55" data-at="800" data-d="1600">55 %</b></div><div class="sl-r"><i style="width:55%"></i></div></div>
+            <div class="sl" style="--c:#2BC48A"><div class="sl-h"><span class="av">C</span><div><b>Chemins de câbles R+1</b><small>Christine · Électricité</small></div><b data-count="30" data-at="1700" data-d="1600">30 %</b></div><div class="sl-r"><i style="width:30%"></i></div></div>
+            <div class="sl" style="--c:#F2B53A"><div class="sl-h"><span class="av">L</span><div><b>Peinture logements RDC</b><small>Laure · Peinture</small></div><b data-count="80" data-at="2600" data-d="1600">80 %</b></div><div class="sl-r"><i style="width:80%"></i></div></div>
+          </div>
+        </div>
+
+        <div class="scene" data-name="La synchronisation">
+          <div class="tx"><span class="tm">08:31 · SYNCHRONISATION</span><h3>Tout se rejoint. <em>Tout seul.</em></h3><p>Les relevés de l'équipe arrivent chez le pilote. Sans réseau, ils partent dès qu'il revient.</p></div>
+          <div class="vz" aria-hidden="true">
+            <svg class="conv" viewBox="0 0 420 320">
+              <g class="ln"><path pathLength="1" d="M70 60 L236 160"/><path pathLength="1" d="M70 160 L236 160"/><path pathLength="1" d="M70 260 L236 160"/></g>
+              <circle cx="46" cy="60" r="24" fill="#5AB0F8"/><text x="46" y="68" font-size="20">K</text>
+              <circle cx="46" cy="160" r="24" fill="#2BC48A"/><text x="46" y="168" font-size="20">L</text>
+              <circle cx="46" cy="260" r="24" fill="#F2B53A"/><text x="46" y="268" font-size="20">P</text>
+              <text class="capm off" x="150" y="148" style="fill:#F59A1B">SANS RÉSEAU</text>
+              <circle class="dot d1" cx="236" cy="160" r="8" fill="#5AB0F8" style="--dx:-166px;--dy:-100px"/>
+              <circle class="dot d2" cx="236" cy="160" r="8" fill="#2BC48A" style="--dx:-166px;--dy:0px"/>
+              <circle class="dot d3" cx="236" cy="160" r="8" fill="#F2B53A" style="--dx:-166px;--dy:100px"/>
+              <circle cx="312" cy="160" r="64" fill="rgba(6,10,20,.6)" stroke="rgba(160,185,235,.2)" stroke-width="14"/>
+              <circle class="rf" cx="312" cy="160" r="64" stroke-dasharray="189 402.2" transform="rotate(-90 312 160)"/>
+              <text class="big" x="312" y="168" data-count="47" data-at="1600" data-d="3000">47 %</text>
+              <text class="capm" x="312" y="258">AVANCEMENT GLOBAL</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="scene" data-name="Le rapport">
+          <div class="tx"><span class="tm">12:30 · RAPPORT ENVOYÉ</span><h3>Le rapport part <strong>avant vous.</strong></h3><p>PDF du jour avec Gantt, alertes, notes et photos. Puis l'avancement retourne dans MS Project ou Excel.</p></div>
+          <div class="vz v5" aria-hidden="true">
+            <div class="pdf">
+              <div class="h"><span>Rapport du jour · PDF</span><span>47 %</span></div>
+              <svg viewBox="0 0 220 64"><g stroke="#DCE4F0" stroke-width="1"><line x1="55" y1="0" x2="55" y2="64"/><line x1="110" y1="0" x2="110" y2="64"/><line x1="165" y1="0" x2="165" y2="64"/></g><rect x="4" y="6" width="56" height="10" rx="3" fill="#1F9D6B"/><rect x="66" y="26" width="90" height="10" rx="3" fill="none" stroke="#E0A021" stroke-dasharray="3 2"/><rect x="66" y="26" width="34" height="10" rx="3" fill="#D14B3A"/><rect x="112" y="46" width="88" height="10" rx="3" fill="none" stroke="#E0A021" stroke-dasharray="3 2"/><rect x="112" y="46" width="14" height="10" rx="3" fill="#2F86E0"/><polyline points="126,0 126,16 100,31 126,46 126,64" fill="none" stroke="#F59A1B" stroke-width="2" stroke-linejoin="round"/></svg>
+              <div class="th"><i></i><i></i><i></i></div>
+              <span class="plane"><svg viewBox="0 0 24 24" fill="none" stroke="#1A0E05" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></span>
+            </div>
+            <div class="dest"><span>Maître d'ouvrage</span><span>Conducteur de travaux</span><span>Entreprises</span><span>Planning à jour</span></div>
+          </div>
+        </div>
+
+        <div class="scene s6" data-name="Avséo">
+          <div class="tx"><img alt="Avséo" id="filmLogo"><h3>Le gardien du temps <em>de vos chantiers.</em></h3><p>Planning à jour avant 18 h. Rien n'attend ce soir.</p><a class="btn btn-o" href="#essai" data-demande="Essai gratuit">Essayer gratuitement 1 mois</a></div>
+        </div>
+
+        <div class="pctl">
+          <button type="button" class="pb" id="pPlay" aria-label="Lire la présentation">
+            <svg class="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>
+            <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+            <svg class="i-again" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg>
+          </button>
+          <span class="plab" id="pLab">1 / 6 · Le planning</span>
+          <span class="pmute">Animation muette · touchez une barre pour changer de plan</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="manifest pad" data-time="07:00" data-label="Avant Avséo">
+    <div class="wrap">
+      <p class="big rise">Le carnet de notes, les photos à trier, <em>le compte rendu tapé à 21 h</em>, la ressaisie le lendemain matin. <strong>Reprenez la main sur votre temps.</strong> Suivez une journée de chantier avec Avséo.</p>
+    </div>
+  </div>
+
+  <div class="story pad" id="histoire">
+    <div class="wrap">
+      <div class="chapters">
+        <article class="chapter on" data-screen="0" data-time="07:30" data-label="Au bureau">
+          <span class="bigtime" aria-hidden="true">07:30</span><span class="num"><b>07:30</b> · IMPORTER</span>
+          <h2>Votre planning, dans votre poche</h2>
+          <p class="lead">MS Project : Fichier › Enregistrer sous › XML. Ou directement votre planning Excel. Les tâches arrivent rangées par lot, comme au bureau.</p>
+          <ul><li>Plannings MS Project et Excel, sans limite</li><li>Filtres par lot et par arborescence</li></ul>
+          <div class="inline-phone" aria-hidden="true"><div class="device"><div class="scr on">
+            <p class="s-top">Projets</p>
+            <p class="s-title">Mes chantiers</p>
+            <div class="proj"><b>Réhabilitation bureaux</b><span>38 %</span><div class="mini"><i style="width:38%"></i></div><small>MS Project · 214 tâches · relevé le 26/09</small></div>
+            <div class="proj"><b>Résidence Les Tilleuls</b><span>72 %</span><div class="mini"><i style="width:72%"></i></div><small>Excel · 96 tâches · relevé le 24/09</small></div>
+            <div class="proj"><b>Groupe scolaire</b><span>12 %</span><div class="mini"><i style="width:12%"></i></div><small>MS Project · 388 tâches · relevé le 22/09</small></div>
+            <div class="import">+ Importer un planning<br><span style="font-weight:500">.xml MS Project ou .xlsx</span></div>
+            <div class="s-tabs" aria-hidden="true"><b>Projets</b><span>Relevé</span><span>Synthèse</span><span>Rapport</span><span>Synchro</span></div>
+          </div></div></div>
+        </article>
+        <article class="chapter" data-screen="1" data-time="08:30" data-label="Sur le chantier">
+          <span class="bigtime" aria-hidden="true">08:30</span><span class="num"><b>08:30</b> · RELEVER</span>
+          <h2>Un geste par tâche</h2>
+          <p class="lead">Vous faites glisser le curseur, Avséo compare avec l'avancement prévu à la date du jour et affiche tout de suite le retard ou l'avance, en % et en jours ouvrés.</p>
+          <ul><li>Repère prévu calculé sur les dates du planning</li><li>Écart en % et en jours ouvrés</li><li>Notes et photos sur chaque relevé</li><li>Fonctionne sans réseau</li></ul>
+          <div class="inline-phone" aria-hidden="true"><div class="device"><div class="scr on">
+            <p class="s-top">Relevé</p>
+            <div><p class="s-title">Réhabilitation bureaux</p><p class="s-sub">Lot · Gros œuvre</p></div>
+            <div class="task live">
+              <div class="t-row"><span class="t-name">Élévation murs R+1</span><span class="t-pct">40 %</span></div>
+              <div class="track"><div class="rail"><div class="fill" style="width:40%"></div></div><span class="ghost" data-label="prévu 75 %" style="left:75%"></span></div>
+              <span class="chip">En retard −35 % · 7 j</span>
+            </div>
+            <div class="task">
+              <div class="t-row"><span class="t-name">Dalle R+1</span><span class="t-pct">80 %</span></div>
+              <div class="track"><div class="rail"><div class="fill" style="width:80%"></div></div><span class="ghost" data-label="prévu 90 %" style="left:90%"></span></div>
+              <span class="chip" style="background:#C9861A">Léger retard −10 % · 1 j</span>
+            </div>
+            <div class="s-note"><i aria-hidden="true"></i><span>Grue immobilisée 2 jours. 1 photo.</span></div>
+            <div class="s-tabs" aria-hidden="true"><span>Projets</span><b>Relevé</b><span>Synthèse</span><span>Rapport</span><span>Synchro</span></div>
+          </div></div></div>
+        </article>
+        <article class="chapter" data-screen="2" data-time="09:15" data-label="Toute l'équipe relève">
+          <span class="bigtime" aria-hidden="true">09:15</span><span class="num"><b>09:15</b> · À PLUSIEURS <span class="nw">Nouveau</span></span>
+          <h2>Trop grand pour un seul ? Relevez en équipe</h2>
+          <p class="lead">Le pilote partage le chantier avec son équipe. Chacun relève sa zone sur son propre téléphone, et tous les relevés se rejoignent dans le même avancement.</p>
+          <ul><li>Deux rôles : le pilote et les opérateurs de relevé d'avancement</li><li>Synchronisation automatique dès qu'il y a du réseau</li><li>Un compte personnel par participant</li></ul>
+          <div class="inline-phone" aria-hidden="true"><div class="device"><div class="scr on">
+            <p class="s-top">Relevé · équipe</p>
+            <div><p class="s-title">Réhabilitation bureaux</p><p class="s-sub">4 participants · synchronisé à 09:14</p></div>
+            <div class="tmr" style="--c:#5AB0F8"><span class="av">T</span><div><b>Tony</b><small>Gros œuvre · Bât. A</small></div><em>40 %</em></div>
+            <div class="tmr" style="--c:#2BC48A"><span class="av">C</span><div><b>Christine</b><small>Électricité · Bât. A</small></div><em>15 %</em></div>
+            <div class="tmr" style="--c:#F2B53A"><span class="av">L</span><div><b>Laure</b><small>Peinture · Bât. B</small></div><em>60 %</em></div>
+            <div class="task live">
+              <div class="t-row"><span class="t-name">Peinture logements RDC</span><span class="t-pct">60 %</span></div>
+              <p class="t-dates">Relevé par Laure à 09:12</p>
+              <div class="track"><div class="rail"><div class="fill" style="width:60%"></div></div><span class="ghost" data-label="prévu 55 %" style="left:55%"></span></div>
+              <span class="chip g">Dans les temps</span>
+            </div>
+            <div class="s-note" style="border-style:solid;border-color:#BFE6D5;background:#EEFAF4;color:#14694A"><span><b>Tout est à jour</b> · 6 relevés reçus ce matin</span></div>
+            <div class="s-tabs" aria-hidden="true"><span>Projets</span><span>Relevé</span><span>Synthèse</span><span>Rapport</span><b>Synchro</b></div>
+          </div></div></div>
+        </article>
+        <article class="chapter" data-screen="3" data-time="10:15" data-label="Un constat">
+          <span class="bigtime" aria-hidden="true">10:15</span><span class="num"><b>10:15</b> · NOTER ET PHOTOGRAPHIER</span>
+          <h2>Une note, une photo, sur la tâche</h2>
+          <p class="lead">Pendant le relevé, vous ajoutez une observation et vous prenez la photo directement sur la tâche concernée. Le constat reste attaché à l'avancement, à la bonne date.</p>
+          <ul><li>Prendre une photo ou la choisir dans la photothèque</li><li>Une note sur chaque relevé, gardée dans l'historique</li><li>Observations et jusqu'à 8 photos du jour dans le rapport PDF</li></ul>
+          <div class="inline-phone" aria-hidden="true"><div class="device"><div class="scr on">
+            <p class="s-top">Relevé · note et photos</p>
+            <div><p class="s-title">Élévation murs R+1</p><p class="s-sub">Lot · Gros œuvre · 26/09/2026</p></div>
+            <div class="task live">
+              <div class="t-row"><span class="t-name">Avancement</span><span class="t-pct">40 %</span></div>
+              <div class="track"><div class="rail"><div class="fill" style="width:40%"></div></div><span class="ghost" data-label="prévu 75 %" style="left:75%"></span></div>
+              <span class="chip">En retard −35 % · 7 j</span>
+            </div>
+            <div class="notebox"><span>Note</span><p>Grue immobilisée 2 jours, reprise lundi. Renfort d'équipe demandé à l'entreprise.</p></div>
+            <div class="pgrid" aria-hidden="true"><i></i><i></i><i></i><b>+</b></div>
+            <div class="pbtns"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Prendre une photo</span><span>Photothèque</span></div>
+            <p class="toast">3 photos · seront jointes au rapport du jour</p>
+            <div class="s-tabs" aria-hidden="true"><span>Projets</span><b>Relevé</b><span>Synthèse</span><span>Rapport</span><span>Synchro</span></div>
+          </div></div></div>
+        </article>
+        <article class="chapter" data-screen="6" data-time="11:00" data-label="Qui est sur le chantier">
+          <span class="bigtime" aria-hidden="true">11:00</span><span class="num"><b>11:00</b> · COMPTER LES PRÉSENTS <span class="nw">Nouveau</span></span>
+          <h2>Les effectifs, lot par lot</h2>
+          <p class="lead">Vous saisissez une seule fois la liste des lots du chantier. À chaque visite, il ne reste qu'à compter les présents : Avséo fait le total et trace la courbe des effectifs, visite après visite.</p>
+          <ul><li>Liste des lots saisie une fois, lots ajoutés à tout moment</li><li>Entreprise et effectif prévu pour chaque lot</li><li>Total du jour et courbe d'évolution, avec l'effectif prévu</li><li>Effectifs et courbe repris dans le rapport PDF</li></ul>
+          <div class="inline-phone" aria-hidden="true"><div class="device"><div class="scr on">
+            <p class="s-top">Rapport · effectifs</p>
+            <div><p class="s-title">Effectifs du 26/09</p><p class="s-sub">Lots saisis une fois, repris à chaque visite</p></div>
+            <div class="effr"><span>Lot 01 Gros œuvre</span><b>3</b></div>
+            <div class="effr"><span>Lot 02 Électricité CFO CFA</span><b>5</b></div>
+            <div class="effr zero"><span>Lot 03 CVC</span><b>0</b></div>
+            <div class="effr"><span>Lot 04 Plâtrerie</span><b>6</b></div>
+            <div class="effr tot"><span>Total · recensé le 26/09</span><b>14</b></div>
+            <div class="effc">
+              <p>Évolution des effectifs, visite après visite</p>
+              <svg viewBox="0 0 220 84" role="img" aria-label="Courbe des effectifs : 6, 9, 12, 11 puis 14 personnes ; effectif prévu 15" style="width:100%;height:auto;display:block">
+                <g stroke="#E4EAF3" stroke-width="1"><line x1="8" y1="10" x2="212" y2="10"/><line x1="8" y1="40" x2="212" y2="40"/><line x1="8" y1="70" x2="212" y2="70"/></g>
+                <line x1="8" y1="10" x2="212" y2="10" stroke="#B8C3D6" stroke-width="1.5" stroke-dasharray="5 4"/>
+                <polyline points="20,46 65,34 110,22 155,26 200,14" fill="none" stroke="#2F86E0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                <g fill="#2F86E0"><circle cx="20" cy="46" r="3"/><circle cx="65" cy="34" r="3"/><circle cx="110" cy="22" r="3"/><circle cx="155" cy="26" r="3"/><circle cx="200" cy="14" r="4.2"/></g>
+                <g font-size="9" font-weight="800" fill="#2F86E0" text-anchor="middle"><text x="20" y="39">6</text><text x="65" y="27">9</text><text x="110" y="15">12</text><text x="155" y="40">11</text><text x="200" y="29">14</text></g>
+                <g font-size="7.5" fill="#6B7690" text-anchor="middle"><text x="20" y="82">29/08</text><text x="65" y="82">05/09</text><text x="110" y="82">12/09</text><text x="155" y="82">19/09</text><text x="200" y="82" font-weight="800" fill="#14213D">26/09</text></g>
+              </svg>
+            </div>
+            <div class="s-note" style="border-style:solid;border-color:#BFE6D5;background:#EEFAF4;color:#14694A"><span><b>+3</b> depuis la visite du 19/09 · effectif prévu 15</span></div>
+            <div class="s-tabs" aria-hidden="true"><span>Projets</span><span>Relevé</span><span>Synthèse</span><b>Rapport</b><span>Synchro</span></div>
+          </div></div></div>
+        </article>
+        <article class="chapter" data-screen="7" data-time="11:30" data-label="Rattraper le retard">
+          <span class="bigtime" aria-hidden="true">11:30</span><span class="num"><b>11:30</b> · AGIR SUR LE RETARD <span class="nw">Nouveau</span></span>
+          <h2>Chaque retard a sa mesure</h2>
+          <p class="lead">Les tâches en retard arrivent d'elles-mêmes dans le plan d'actions correctives. Pour chacune, vous notez la cause, à qui elle est imputable, le levier de rattrapage, l'action décidée, le responsable et l'échéance. La mesure est suivie d'une visite à l'autre jusqu'à ce qu'elle soit soldée.</p>
+          <ul><li>Causes, imputabilité et leviers à choisir en un geste</li><li>Statut À faire, En cours, Soldée, gardé d'un rapport à l'autre</li><li>Alerte quand une échéance est dépassée ou qu'un retard n'a pas de mesure</li><li>Dossier retard en PDF : causes classées et mesures datées, utile pour une demande de prolongation de délai</li></ul>
+          <div class="inline-phone" aria-hidden="true"><div class="device"><div class="scr on">
+            <p class="s-top">Rapport · plan d'actions</p>
+            <div><p class="s-title">Élévation murs R+1</p><p class="s-sub">Gros œuvre · retard −35 % · <b style="color:#D14B3A">7 j</b></p></div>
+            <div><p class="mlab">Cause</p><div class="mchips"><span class="on">Matériel indisponible</span><span>Effectif insuffisant</span><span>Intempéries</span><span>…</span></div></div>
+            <div><p class="mlab">Imputable à</p><div class="mchips"><span class="on">Entreprise du lot</span><span>Autre lot</span><span>MOA</span><span>…</span></div></div>
+            <div><p class="mlab">Levier de rattrapage</p><div class="mchips"><span class="on">Renfort de moyens</span><span>Travail en parallèle</span><span>…</span></div></div>
+            <div class="mact"><b>Grue de remplacement et 2 compagnons de plus</b><span>Responsable : entreprise de gros œuvre · échéance 03/10</span></div>
+            <div class="mstat"><span>À faire</span><span class="on">En cours</span><span>Soldée</span></div>
+            <div class="s-note" style="border-style:solid;border-color:#F3C2BB;background:#FFF3F1;color:#9A2F22"><span><b>Plan (3)</b> · 1 mesure en cours · 2 tâches sans mesure</span></div>
+            <div class="s-tabs" aria-hidden="true"><span>Projets</span><span>Relevé</span><span>Synthèse</span><b>Rapport</b><span>Synchro</span></div>
+          </div></div></div>
+        </article>
+        <article class="chapter" data-screen="4" data-time="12:00" data-label="Le point">
+          <span class="bigtime" aria-hidden="true">12:00</span><span class="num"><b>12:00</b> · ANALYSER</span>
+          <h2>Le retard se voit d'un coup d'œil</h2>
+          <p class="lead">Avancement global, écart au prévu par lot, pondéré par la durée de chaque tâche. De quoi tenir la réunion de chantier.</p>
+          <ul><li>Avancement global et par lot, en camemberts</li><li>Courbe d'avancement prévu / réel</li><li>Alertes sur les tâches en retard</li><li>Plan d'actions correctives : cause, action, responsable, échéance</li></ul>
+          <div class="inline-phone" aria-hidden="true"><div class="device"><div class="scr on">
+            <p class="s-top">Synthèse</p>
+            <p class="s-title">Réhabilitation bureaux</p>
+            <div class="ring">
+              <svg viewBox="0 0 84 84" role="img" aria-label="Avancement réel 38 %"><circle cx="42" cy="42" r="34" fill="none" stroke="#E4EAF3" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="#E0A021" stroke-width="2.5" stroke-dasharray="100.8 213.6" transform="rotate(-90 42 42)"/><circle cx="42" cy="42" r="34" fill="none" stroke="#2F86E0" stroke-width="9" stroke-linecap="round" stroke-dasharray="81.2 213.6" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" font-size="16" font-weight="900" fill="#14213D">38 %</text></svg>
+              <p>Écart au prévu<b>−9 %</b>prévu 47 % au 26/09<br>retard max : <strong style="color:#D14B3A">7 j ouvrés</strong></p>
+            </div>
+            <div class="s-note" style="border-style:solid;border-color:#F3C2BB;background:#FFF3F1;color:#9A2F22"><span><b>Alertes (2)</b> · Électricité en retard de 16 % (5 j), Murs R+1 de 35 % (7 j)</span></div>
+            <div class="lot"><span>Gros œuvre</span><span class="bar"><i style="width:58%"></i><b style="left:70%"></b></span><b>58 %</b></div>
+            <div class="lot"><span>Charpente</span><span class="bar"><i style="width:30%"></i><b style="left:35%"></b></span><b>30 %</b></div>
+            <div class="lot"><span>Menuiseries</span><span class="bar"><i style="width:10%"></i><b style="left:12%"></b></span><b>10 %</b></div>
+            <div class="lot"><span>Électricité</span><span class="bar"><i style="width:14%;background:#D14B3A"></i><b style="left:30%"></b></span><b style="color:#D14B3A">14 %</b></div>
+            <div class="s-tabs" aria-hidden="true"><span>Projets</span><span>Relevé</span><b>Synthèse</b><span>Rapport</span><span>Synchro</span></div>
+          </div></div></div>
+        </article>
+        <article class="chapter" data-screen="5" data-time="12:30" data-label="Rapport envoyé">
+          <span class="bigtime" aria-hidden="true">12:30</span><span class="num"><b>12:30</b> · ENVOYER</span>
+          <h2>Le rapport part avant vous</h2>
+          <p class="lead">Le rapport du jour, en PDF, reprend les indicateurs, les camemberts, la courbe, le Gantt avec sa ligne d'avancement, les alertes, le plan d'actions correctives, les effectifs du jour et vos observations. Vous l'envoyez par mail depuis le chantier. Puis l'onglet Synchro renvoie tout vers MS Project ou Excel, sans ressaisie.</p>
+          <ul><li>Rapport PDF envoyé par mail depuis le téléphone</li><li>Gantt avec ligne d'avancement et jours de retard ou d'avance à chaque pic</li><li>Effectifs par lot, total et courbe d'évolution</li><li>Retour du % achevé dans MS Project ou Excel</li></ul>
+          <div class="inline-phone" aria-hidden="true"><div class="device"><div class="scr on">
+            <p class="s-top">Rapport</p>
+            <p class="s-title">Rapport du 26/09</p>
+            <div class="mdoc">
+              <div class="h"><span>Rapport du jour · PDF</span><span>38 % · −9 %</span></div>
+              <div class="thumbs" aria-hidden="true"><i></i><i></i></div>
+              <p style="font-size:.68rem;color:var(--paper-muted)">Retards : Murs R+1 <b style="color:#D14B3A">7 j</b> · Électricité <b style="color:#D14B3A">5 j</b><br>Grue immobilisée 2 jours, reprise lundi.</p>
+              <svg viewBox="0 0 220 74" role="img" aria-label="Gantt avec ligne d'avancement : le pic vers la gauche signale un retard" style="width:100%;height:auto;display:block">
+                <g stroke="#DCE4F0" stroke-width="1"><line x1="55" y1="0" x2="55" y2="74"/><line x1="110" y1="0" x2="110" y2="74"/><line x1="165" y1="0" x2="165" y2="74"/></g>
+                <rect x="4" y="8" width="56" height="10" rx="3" fill="#1F9D6B"/>
+                <rect x="66" y="26" width="90" height="10" rx="3" fill="none" stroke="#E0A021" stroke-dasharray="3 2"/><rect x="66" y="26" width="34" height="10" rx="3" fill="#D14B3A"/>
+                <rect x="112" y="44" width="88" height="10" rx="3" fill="none" stroke="#E0A021" stroke-dasharray="3 2"/><rect x="112" y="44" width="14" height="10" rx="3" fill="#2F86E0"/>
+                <polyline points="126,0 126,8 126,18 100,31 126,44 126,49 126,74" fill="none" stroke="#F59A1B" stroke-width="2" stroke-linejoin="round"/>
+                <rect x="72" y="25" width="25" height="12" rx="2" fill="#fff" stroke="#D14B3A" stroke-width=".8"/><text x="84.5" y="34" text-anchor="middle" font-size="8" font-weight="800" fill="#D14B3A">−7 j</text>
+              </svg>
+              <p style="font-size:.6rem;color:var(--paper-muted)">Ligne d'avancement : un pic vers la gauche = retard, avec le nombre de jours</p>
+            </div>
+            <p style="font-size:.7rem;color:var(--paper-muted)">À : MOA, conducteur de travaux, entreprises</p>
+            <button class="send" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg><span>Envoyer par mail</span></button>
+            <p class="toast">Exemple : touchez le bouton.</p>
+            <div class="s-tabs" aria-hidden="true"><span>Projets</span><span>Relevé</span><span>Synthèse</span><b>Rapport</b><span>Synchro</span></div>
+          </div></div></div>
+        </article>
+      </div>
+
+      <div class="sticky" aria-label="Écrans de l'application">
+        <div class="glow" aria-hidden="true"></div>
+        <div class="device" id="storyDevice">
+          <div class="scr on" data-i="0">
+            <p class="s-top">Projets</p>
+            <p class="s-title">Mes chantiers</p>
+            <div class="proj"><b>Réhabilitation bureaux</b><span>38 %</span><div class="mini"><i style="width:38%"></i></div><small>MS Project · 214 tâches · relevé le 26/09</small></div>
+            <div class="proj"><b>Résidence Les Tilleuls</b><span>72 %</span><div class="mini"><i style="width:72%"></i></div><small>Excel · 96 tâches · relevé le 24/09</small></div>
+            <div class="proj"><b>Groupe scolaire</b><span>12 %</span><div class="mini"><i style="width:12%"></i></div><small>MS Project · 388 tâches · relevé le 22/09</small></div>
+            <div class="import">+ Importer un planning<br><span style="font-weight:500">.xml MS Project ou .xlsx</span></div>
+            <div class="s-tabs" aria-hidden="true"><b>Projets</b><span>Relevé</span><span>Synthèse</span><span>Rapport</span><span>Synchro</span></div>
+          </div>
+          <div class="scr" data-i="1">
+            <p class="s-top">Relevé</p>
+            <div><p class="s-title">Réhabilitation bureaux</p><p class="s-sub">Lot · Gros œuvre</p></div>
+            <div class="task live">
+              <div class="t-row"><span class="t-name">Élévation murs R+1</span><span class="t-pct">40 %</span></div>
+              <div class="track"><div class="rail"><div class="fill" style="width:40%"></div></div><span class="ghost" data-label="prévu 75 %" style="left:75%"></span></div>
+              <span class="chip">En retard −35 % · 7 j</span>
+            </div>
+            <div class="task">
+              <div class="t-row"><span class="t-name">Dalle R+1</span><span class="t-pct">80 %</span></div>
+              <div class="track"><div class="rail"><div class="fill" style="width:80%"></div></div><span class="ghost" data-label="prévu 90 %" style="left:90%"></span></div>
+              <span class="chip" style="background:#C9861A">Léger retard −10 % · 1 j</span>
+            </div>
+            <div class="s-note"><i aria-hidden="true"></i><span>Grue immobilisée 2 jours. 1 photo.</span></div>
+            <div class="s-tabs" aria-hidden="true"><span>Projets</span><b>Relevé</b><span>Synthèse</span><span>Rapport</span><span>Synchro</span></div>
+          </div>
+          <div class="scr" data-i="2">
+            <p class="s-top">Relevé · équipe</p>
+            <div><p class="s-title">Réhabilitation bureaux</p><p class="s-sub">4 participants · synchronisé à 09:14</p></div>
+            <div class="tmr" style="--c:#5AB0F8"><span class="av">T</span><div><b>Tony</b><small>Gros œuvre · Bât. A</small></div><em>40 %</em></div>
+            <div class="tmr" style="--c:#2BC48A"><span class="av">C</span><div><b>Christine</b><small>Électricité · Bât. A</small></div><em>15 %</em></div>
+            <div class="tmr" style="--c:#F2B53A"><span class="av">L</span><div><b>Laure</b><small>Peinture · Bât. B</small></div><em>60 %</em></div>
+            <div class="task live">
+              <div class="t-row"><span class="t-name">Peinture logements RDC</span><span class="t-pct">60 %</span></div>
+              <p class="t-dates">Relevé par Laure à 09:12</p>
+              <div class="track"><div class="rail"><div class="fill" style="width:60%"></div></div><span class="ghost" data-label="prévu 55 %" style="left:55%"></span></div>
+              <span class="chip g">Dans les temps</span>
+            </div>
+            <div class="s-note" style="border-style:solid;border-color:#BFE6D5;background:#EEFAF4;color:#14694A"><span><b>Tout est à jour</b> · 6 relevés reçus ce matin</span></div>
+            <div class="s-tabs" aria-hidden="true"><span>Projets</span><span>Relevé</span><span>Synthèse</span><span>Rapport</span><b>Synchro</b></div>
+          </div>
+          <div class="scr" data-i="3">
+            <p class="s-top">Relevé · note et photos</p>
+            <div><p class="s-title">Élévation murs R+1</p><p class="s-sub">Lot · Gros œuvre · 26/09/2026</p></div>
+            <div class="task live">
+              <div class="t-row"><span class="t-name">Avancement</span><span class="t-pct">40 %</span></div>
+              <div class="track"><div class="rail"><div class="fill" style="width:40%"></div></div><span class="ghost" data-label="prévu 75 %" style="left:75%"></span></div>
+              <span class="chip">En retard −35 % · 7 j</span>
+            </div>
+            <div class="notebox"><span>Note</span><p>Grue immobilisée 2 jours, reprise lundi. Renfort d'équipe demandé à l'entreprise.</p></div>
+            <div class="pgrid" aria-hidden="true"><i></i><i></i><i></i><b>+</b></div>
+            <div class="pbtns"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Prendre une photo</span><span>Photothèque</span></div>
+            <p class="toast">3 photos · seront jointes au rapport du jour</p>
+            <div class="s-tabs" aria-hidden="true"><span>Projets</span><b>Relevé</b><span>Synthèse</span><span>Rapport</span><span>Synchro</span></div>
+          </div>
+          <div class="scr" data-i="4">
+            <p class="s-top">Synthèse</p>
+            <p class="s-title">Réhabilitation bureaux</p>
+            <div class="ring">
+              <svg viewBox="0 0 84 84" role="img" aria-label="Avancement réel 38 %"><circle cx="42" cy="42" r="34" fill="none" stroke="#E4EAF3" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="#E0A021" stroke-width="2.5" stroke-dasharray="100.8 213.6" transform="rotate(-90 42 42)"/><circle cx="42" cy="42" r="34" fill="none" stroke="#2F86E0" stroke-width="9" stroke-linecap="round" stroke-dasharray="81.2 213.6" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" font-size="16" font-weight="900" fill="#14213D">38 %</text></svg>
+              <p>Écart au prévu<b>−9 %</b>prévu 47 % au 26/09<br>retard max : <strong style="color:#D14B3A">7 j ouvrés</strong></p>
+            </div>
+            <div class="s-note" style="border-style:solid;border-color:#F3C2BB;background:#FFF3F1;color:#9A2F22"><span><b>Alertes (2)</b> · Électricité en retard de 16 % (5 j), Murs R+1 de 35 % (7 j)</span></div>
+            <div class="lot"><span>Gros œuvre</span><span class="bar"><i style="width:58%"></i><b style="left:70%"></b></span><b>58 %</b></div>
+            <div class="lot"><span>Charpente</span><span class="bar"><i style="width:30%"></i><b style="left:35%"></b></span><b>30 %</b></div>
+            <div class="lot"><span>Menuiseries</span><span class="bar"><i style="width:10%"></i><b style="left:12%"></b></span><b>10 %</b></div>
+            <div class="lot"><span>Électricité</span><span class="bar"><i style="width:14%;background:#D14B3A"></i><b style="left:30%"></b></span><b style="color:#D14B3A">14 %</b></div>
+            <div class="s-tabs" aria-hidden="true"><span>Projets</span><span>Relevé</span><b>Synthèse</b><span>Rapport</span><span>Synchro</span></div>
+          </div>
+          <div class="scr" data-i="5">
+            <p class="s-top">Rapport</p>
+            <p class="s-title">Rapport du 26/09</p>
+            <div class="mdoc">
+              <div class="h"><span>Rapport du jour · PDF</span><span>38 % · −9 %</span></div>
+              <div class="thumbs" aria-hidden="true"><i></i><i></i></div>
+              <p style="font-size:.68rem;color:var(--paper-muted)">Retards : Murs R+1 <b style="color:#D14B3A">7 j</b> · Électricité <b style="color:#D14B3A">5 j</b><br>Grue immobilisée 2 jours, reprise lundi.</p>
+              <svg viewBox="0 0 220 74" role="img" aria-label="Gantt avec ligne d'avancement : le pic vers la gauche signale un retard" style="width:100%;height:auto;display:block">
+                <g stroke="#DCE4F0" stroke-width="1"><line x1="55" y1="0" x2="55" y2="74"/><line x1="110" y1="0" x2="110" y2="74"/><line x1="165" y1="0" x2="165" y2="74"/></g>
+                <rect x="4" y="8" width="56" height="10" rx="3" fill="#1F9D6B"/>
+                <rect x="66" y="26" width="90" height="10" rx="3" fill="none" stroke="#E0A021" stroke-dasharray="3 2"/><rect x="66" y="26" width="34" height="10" rx="3" fill="#D14B3A"/>
+                <rect x="112" y="44" width="88" height="10" rx="3" fill="none" stroke="#E0A021" stroke-dasharray="3 2"/><rect x="112" y="44" width="14" height="10" rx="3" fill="#2F86E0"/>
+                <polyline points="126,0 126,8 126,18 100,31 126,44 126,49 126,74" fill="none" stroke="#F59A1B" stroke-width="2" stroke-linejoin="round"/>
+                <rect x="72" y="25" width="25" height="12" rx="2" fill="#fff" stroke="#D14B3A" stroke-width=".8"/><text x="84.5" y="34" text-anchor="middle" font-size="8" font-weight="800" fill="#D14B3A">−7 j</text>
+              </svg>
+              <p style="font-size:.6rem;color:var(--paper-muted)">Ligne d'avancement : un pic vers la gauche = retard, avec le nombre de jours</p>
+            </div>
+            <p style="font-size:.7rem;color:var(--paper-muted)">À : MOA, conducteur de travaux, entreprises</p>
+            <button class="send" type="button" id="sendBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg><span>Envoyer par mail</span></button>
+            <p class="toast" id="toast">Exemple : touchez le bouton.</p>
+            <div class="s-tabs" aria-hidden="true"><span>Projets</span><span>Relevé</span><span>Synthèse</span><b>Rapport</b><span>Synchro</span></div>
+          </div>
+          <div class="scr" data-i="6">
+            <p class="s-top">Rapport · effectifs</p>
+            <div><p class="s-title">Effectifs du 26/09</p><p class="s-sub">Lots saisis une fois, repris à chaque visite</p></div>
+            <div class="effr"><span>Lot 01 Gros œuvre</span><b>3</b></div>
+            <div class="effr"><span>Lot 02 Électricité CFO CFA</span><b>5</b></div>
+            <div class="effr zero"><span>Lot 03 CVC</span><b>0</b></div>
+            <div class="effr"><span>Lot 04 Plâtrerie</span><b>6</b></div>
+            <div class="effr tot"><span>Total · recensé le 26/09</span><b>14</b></div>
+            <div class="effc">
+              <p>Évolution des effectifs, visite après visite</p>
+              <svg viewBox="0 0 220 84" role="img" aria-label="Courbe des effectifs : 6, 9, 12, 11 puis 14 personnes ; effectif prévu 15" style="width:100%;height:auto;display:block">
+                <g stroke="#E4EAF3" stroke-width="1"><line x1="8" y1="10" x2="212" y2="10"/><line x1="8" y1="40" x2="212" y2="40"/><line x1="8" y1="70" x2="212" y2="70"/></g>
+                <line x1="8" y1="10" x2="212" y2="10" stroke="#B8C3D6" stroke-width="1.5" stroke-dasharray="5 4"/>
+                <polyline points="20,46 65,34 110,22 155,26 200,14" fill="none" stroke="#2F86E0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                <g fill="#2F86E0"><circle cx="20" cy="46" r="3"/><circle cx="65" cy="34" r="3"/><circle cx="110" cy="22" r="3"/><circle cx="155" cy="26" r="3"/><circle cx="200" cy="14" r="4.2"/></g>
+                <g font-size="9" font-weight="800" fill="#2F86E0" text-anchor="middle"><text x="20" y="39">6</text><text x="65" y="27">9</text><text x="110" y="15">12</text><text x="155" y="40">11</text><text x="200" y="29">14</text></g>
+                <g font-size="7.5" fill="#6B7690" text-anchor="middle"><text x="20" y="82">29/08</text><text x="65" y="82">05/09</text><text x="110" y="82">12/09</text><text x="155" y="82">19/09</text><text x="200" y="82" font-weight="800" fill="#14213D">26/09</text></g>
+              </svg>
+            </div>
+            <div class="s-note" style="border-style:solid;border-color:#BFE6D5;background:#EEFAF4;color:#14694A"><span><b>+3</b> depuis la visite du 19/09 · effectif prévu 15</span></div>
+            <div class="s-tabs" aria-hidden="true"><span>Projets</span><span>Relevé</span><span>Synthèse</span><b>Rapport</b><span>Synchro</span></div>
+          </div>
+          <div class="scr" data-i="7">
+            <p class="s-top">Rapport · plan d'actions</p>
+            <div><p class="s-title">Élévation murs R+1</p><p class="s-sub">Gros œuvre · retard −35 % · <b style="color:#D14B3A">7 j</b></p></div>
+            <div><p class="mlab">Cause</p><div class="mchips"><span class="on">Matériel indisponible</span><span>Effectif insuffisant</span><span>Intempéries</span><span>…</span></div></div>
+            <div><p class="mlab">Imputable à</p><div class="mchips"><span class="on">Entreprise du lot</span><span>Autre lot</span><span>MOA</span><span>…</span></div></div>
+            <div><p class="mlab">Levier de rattrapage</p><div class="mchips"><span class="on">Renfort de moyens</span><span>Travail en parallèle</span><span>…</span></div></div>
+            <div class="mact"><b>Grue de remplacement et 2 compagnons de plus</b><span>Responsable : entreprise de gros œuvre · échéance 03/10</span></div>
+            <div class="mstat"><span>À faire</span><span class="on">En cours</span><span>Soldée</span></div>
+            <div class="s-note" style="border-style:solid;border-color:#F3C2BB;background:#FFF3F1;color:#9A2F22"><span><b>Plan (3)</b> · 1 mesure en cours · 2 tâches sans mesure</span></div>
+            <div class="s-tabs" aria-hidden="true"><span>Projets</span><span>Relevé</span><span>Synthèse</span><b>Rapport</b><span>Synchro</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pad" data-time="13:00" data-label="Le bilan de la matinée">
+    <div class="wrap facts">
+      <div class="fact rise"><b>1<small>geste</small></b><span>par tâche pour relever l'avancement</span></div>
+      <div class="fact rise"><b>0<small>ressaisie</small></b><span>les % repartent dans votre planning</span></div>
+      <div class="fact rise"><b>2<small>rôles</small></b><span>Pilote et opérateurs de relevé d'avancement, synchronisés sur le même chantier</span></div>
+      <div class="fact rise"><b>1<small>mois</small></b><span>d'essai gratuit, toutes fonctions incluses</span></div>
+    </div>
+  </div>
+
+  <section class="pad team" id="equipe" data-time="13:45" data-label="Toute l'équipe, un seul planning">
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow"><span class="nw">Nouveau</span>13:45 · Synchronisation d'équipe</span>
+        <h2>Plusieurs opérateurs de relevé d'avancement,<br>un seul avancement</h2>
+        <p class="lead">Le chantier est trop grand pour une seule personne ? Chacun relève sa zone sur son propre téléphone. Les relevés se rejoignent chez le pilote, qui garde la main sur le planning.</p>
+      </div>
+
+      <div class="sync" id="live">
+        <svg class="wires" aria-hidden="true"></svg>
+        <div class="crew">
+          <div class="pc" style="--c:#5AB0F8" data-name="Tony" data-task="Élévation murs R+1">
+            <div class="pc-h"><span class="av">T</span><div><b>Tony</b><small>Opérateur · Gros œuvre · Bât. A</small></div><button class="net" type="button" aria-pressed="true" aria-label="Réseau de Tony"><i></i><span>En ligne</span></button></div>
+            <div class="pc-t"><span>Élévation murs R+1</span><b class="pv">40 %</b></div>
+            <input class="rg" type="range" min="0" max="100" step="5" value="40" aria-label="Avancement relevé par Tony">
+            <p class="pc-s"><i></i><span>Synchronisé</span></p>
+          </div>
+          <div class="pc" style="--c:#2BC48A" data-name="Christine" data-task="Chemins de câbles R+1">
+            <div class="pc-h"><span class="av">C</span><div><b>Christine</b><small>Opératrice · Électricité · Bât. A</small></div><button class="net" type="button" aria-pressed="true" aria-label="Réseau de Christine"><i></i><span>En ligne</span></button></div>
+            <div class="pc-t"><span>Chemins de câbles R+1</span><b class="pv">15 %</b></div>
+            <input class="rg" type="range" min="0" max="100" step="5" value="15" aria-label="Avancement relevé par Christine">
+            <p class="pc-s"><i></i><span>Synchronisé</span></p>
+          </div>
+          <div class="pc" style="--c:#F2B53A" data-name="Laure" data-task="Peinture logements RDC">
+            <div class="pc-h"><span class="av">L</span><div><b>Laure</b><small>Opératrice · Peinture · Bât. B</small></div><button class="net" type="button" aria-pressed="true" aria-label="Réseau de Laure"><i></i><span>En ligne</span></button></div>
+            <div class="pc-t"><span>Peinture logements RDC</span><b class="pv">60 %</b></div>
+            <input class="rg" type="range" min="0" max="100" step="5" value="60" aria-label="Avancement relevé par Laure">
+            <p class="pc-s"><i></i><span>Synchronisé</span></p>
+          </div>
+        </div>
+        <div class="hubcol">
+          <div class="glow" aria-hidden="true"></div>
+          <div class="device" id="hubDev">
+            <div class="scr" role="group" aria-label="Téléphone du pilote : avancement de l'équipe">
+              <p class="s-top">Synchro · équipe</p>
+              <div><p class="s-title">Réhabilitation bureaux</p><p class="s-sub" id="hubSub">Pilote · 3 opérateurs de relevé d'avancement · à jour</p></div>
+              <div class="gring">
+                <svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="none" stroke="#E4EAF3" stroke-width="9"/><circle id="hubRing" cx="42" cy="42" r="34" fill="none" stroke="#2F86E0" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 213.6" transform="rotate(-90 42 42)"/><text id="hubPct" x="42" y="47" text-anchor="middle" font-size="16" font-weight="900" fill="#14213D">0 %</text></svg>
+                <p>Écart au prévu<b id="hubGap">0 %</b>prévu 45 % à ce jour</p>
+              </div>
+              <div class="cr" style="--c:#5AB0F8"><span class="av">T</span><span class="nm">Tony<small>Gros œuvre</small></span><span class="bar"><i></i></span><b>40 %</b></div>
+              <div class="cr" style="--c:#2BC48A"><span class="av">C</span><span class="nm">Christine<small>Électricité</small></span><span class="bar"><i></i></span><b>15 %</b></div>
+              <div class="cr" style="--c:#F2B53A"><span class="av">L</span><span class="nm">Laure<small>Peinture</small></span><span class="bar"><i></i></span><b>60 %</b></div>
+              <div class="feed" id="feed"><span>Derniers relevés reçus</span><p>En attente des relevés de l'équipe…</p></div>
+              <div class="s-tabs" aria-hidden="true"><span>Projets</span><span>Relevé</span><span>Synthèse</span><span>Rapport</span><b>Synchro</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="hint">Essayez : déplacez un curseur, ou coupez le réseau d'un opérateur de relevé d'avancement puis rétablissez-le.</p>
+
+      <div class="duo">
+        <div class="rc rise" style="--c:#F59A1B">
+          <span class="tag">Rôle 1 · il tient le planning</span>
+          <h3>Le pilote</h3>
+          <ul>
+            <li>OPC, conducteur de travaux, chef de projet : celui qui tient le planning</li>
+            <li>Importe le planning MS Project ou Excel</li>
+            <li>Choisit les participants du chantier</li>
+            <li>Voit l'avancement de toute l'équipe sur son téléphone</li>
+            <li>Envoie le rapport et renvoie l'avancement vers MS Project ou Excel</li>
+          </ul>
+        </div>
+        <div class="rc rise" style="--c:#5AB0F8">
+          <span class="tag">Rôle 2 · il est sur le terrain</span>
+          <h3>L'opérateur de relevé d'avancement</h3>
+          <ul>
+            <li>Ouvre le chantier partagé par le pilote</li>
+            <li>Relève ses tâches d'un geste, avec notes et photos</li>
+            <li>Continue de relever sans réseau</li>
+            <li class="no">Ne modifie ni le planning ni la liste des participants</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="trio">
+        <div class="tile rise">
+          <span class="tag">Nouveau · Recherche</span>
+          <h3>La bonne tâche, par l'arborescence du planning</h3>
+          <p>Descendez dans la structure de votre MS Project, du bâtiment jusqu'au lot. Essayez :</p>
+          <div class="crumbs" id="crumbs"><button type="button" class="on">Tout le chantier</button><em>›</em><button type="button">Bâtiment B</button><em>›</em><button type="button">2e étage</button><em>›</em><button type="button">Appt 235</button><em>›</em><button type="button">Peinture</button></div>
+          <div class="tres" aria-live="polite"><b><span id="tN">388</span><small>tâches</small></b><ul id="tL"></ul></div>
+        </div>
+        <div class="tile rise">
+          <span class="tag">Nouveau · Sécurité</span>
+          <h3>Un compte par personne</h3>
+          <p>Chaque utilisateur se connecte avec son compte personnel, créé par Avséo. Un accès peut être bloqué à distance.</p>
+          <div class="accts" aria-hidden="true">
+            <div><span class="av" style="--c:#F59A1B">P</span>Pilote<em>Actif</em></div>
+            <div><span class="av" style="--c:#5AB0F8">K</span>Opérateur de relevé d'avancement<em>Actif</em></div>
+            <div class="lock"><span class="av" style="--c:#7D8AA8">X</span>Ancien intervenant<em>Bloqué</em></div>
+          </div>
+        </div>
+        <div class="tile rise">
+          <span class="tag">Sans réseau</span>
+          <h3>Le sous-sol ne bloque personne</h3>
+          <p>Le relevé reste sur le téléphone et part tout seul dès que le réseau revient. Un bouton permet aussi de forcer la synchronisation.</p>
+          <div class="queue" aria-hidden="true">
+            <div>Sous-sol · 3 relevés<em>EN ATTENTE</em></div>
+            <div>Retour au rez-de-chaussée<em>SYNCHRONISÉ</em></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pad" id="metiers" data-time="14:30" data-label="Réunion de chantier">
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow">14:30 · Métiers</span>
+        <h2>Pour tous ceux qui relèvent<br>un avancement chaque jour</h2>
+        <p class="lead">Conçu par un OPC, Avséo sert d'abord à toute la chaîne du chantier : ceux qui réalisent, ceux qui pilotent et ceux qui commandent. Et bien au-delà.</p>
+      </div>
+      <div class="roles">
+        <div class="role rise"><span class="tag">Terrain</span><h3>Conducteurs de travaux</h3><p>Relevé pendant la visite, rapport envoyé avant de quitter le chantier.</p></div>
+        <div class="role rise"><span class="tag">Terrain</span><h3>Chefs de chantier</h3><p>Un geste par tâche, une note et une photo prise sur place. Pas de formation nécessaire.</p></div>
+        <div class="role rise"><span class="tag">Terrain</span><h3>Entreprises et artisans</h3><p>Montrez votre avancement à l'entreprise générale ou à la MOE, photos et rapport daté à l'appui.</p></div>
+        <div class="role rise"><span class="tag">Pilotage</span><h3>OPC et pilotes</h3><p>Écart au prévu par lot, Gantt avec ligne d'avancement pour la réunion de chantier.</p></div>
+        <div class="role rise"><span class="tag">Pilotage</span><h3>Maîtrise d'œuvre et architectes</h3><p>Plusieurs chantiers et plannings d'entreprises en MS Project ou Excel, suivis depuis le téléphone.</p></div>
+        <div class="role rise"><span class="tag">Pilotage</span><h3>AMO et bureaux d'études</h3><p>Un état d'avancement factuel et photographié pour conseiller le maître d'ouvrage.</p></div>
+        <div class="role rise"><span class="tag">Donneurs d'ordre</span><h3>Maîtres d'ouvrage, promoteurs, bailleurs</h3><p>Recevez un rapport clair, avec photos et Gantt, sans attendre le compte rendu.</p></div>
+        <div class="role rise"><span class="tag">Donneurs d'ordre</span><h3>Collectivités et services techniques</h3><p>Suivez plusieurs opérations en parallèle : écoles, voirie, bâtiments publics.</p></div>
+      </div>
+      <div class="beyond">
+        <div class="beyond-head">
+          <span class="eyebrow">Au-delà du bâtiment</span>
+          <h3>Beaucoup de métiers suivent un planning dont l'avancement se relève chaque jour</h3>
+          <p>Dès qu'un planning existe dans MS Project ou Excel et qu'il faut dire chaque jour où en est chaque tâche, Avséo fait le travail.</p>
+        </div>
+        <ul class="slist"><li><b>Industrie et maintenance</b><span>arrêts techniques, révisions, travaux neufs</span></li><li><b>Énergie</b><span>éolien, photovoltaïque, postes électriques</span></li><li><b>Réseaux et télécoms</b><span>fibre, antennes, réseaux</span></li><li><b>Infrastructures</b><span>routes, voies ferrées, ouvrages d'art, VRD</span></li><li><b>Événementiel</b><span>montage et démontage de salons, concerts, stands</span></li><li><b>Naval et aéronautique</b><span>assemblage, maintenance, révisions</span></li><li><b>Commerce et multi-sites</b><span>ouvertures et rénovations de magasins, agences</span></li><li><b>Déploiements techniques</b><span>informatique, sécurité incendie, ascenseurs</span></li><li class="more"><b>Et bien d'autres…</b></li></ul>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pad" id="tarif" style="padding-top:20px" data-time="17:00" data-label="Retour au bureau">
+    <div class="wrap price-wrap">
+      <div class="price-text">
+        <span class="eyebrow">17:00 · Tarif</span>
+        <h2 style="margin-top:16px">Un mois pour essayer. Un prix ensuite.</h2>
+        <p class="lead">Testez Avséo sur vos vrais chantiers pendant un mois. Ensuite, un abonnement mensuel donne accès à toutes les fonctions.</p>
+        <div class="timeline">
+          <div><small>Mois 1</small><b>Gratuit</b></div>
+          <div><small>Ensuite</small><b>9,99 € HT / mois</b></div>
+        </div>
+      </div>
+      <div class="price rise">
+        <span class="tag">1 mois d'essai gratuit</span>
+        <p class="name">Avséo</p>
+        <span class="free">0 € le premier mois</span>
+        <p class="amount"><small>puis</small><b>9,99 €</b><span>HT / mois</span></p>
+        <p class="ttc">soit 11,99 € TTC par mois (TVA 20 %)</p>
+        <ul>
+          <li><span class="tick"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2"><path d="M2 6.5 5 9l5-6"/></svg></span>Relevé, notes et photos</li>
+          <li><span class="tick"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2"><path d="M2 6.5 5 9l5-6"/></svg></span>Relevé en équipe synchronisé, rôles pilote et opérateur de relevé d'avancement</li>
+          <li><span class="tick"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2"><path d="M2 6.5 5 9l5-6"/></svg></span>Rapport du jour en PDF, envoyé depuis le smartphone</li>
+          <li><span class="tick"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2"><path d="M2 6.5 5 9l5-6"/></svg></span>Plannings MS Project et Excel, sans limite de nombre</li>
+          <li><span class="tick"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2"><path d="M2 6.5 5 9l5-6"/></svg></span>Synthèse, Gantt et courbe prévu / réel</li>
+          <li><span class="tick"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2"><path d="M2 6.5 5 9l5-6"/></svg></span>Retour vers MS Project avec la macro fournie</li>
+        </ul>
+        <div class="cta" style="margin-top:6px">
+          <a class="btn btn-o" href="#essai" data-demande="Essai gratuit">Commencer l'essai gratuit</a>
+          <a class="btn btn-g" href="#essai" data-demande="Démo">Voir une démo d'abord</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pad" id="faq" data-time="17:30" data-label="Les dernières questions">
+    <div class="wrap">
+      <div class="head" style="text-align:center;justify-items:center"><span class="eyebrow">17:30 · FAQ</span><h2>Questions fréquentes</h2></div>
+      <div class="faq">
+        <details><summary>Combien coûte Avséo ?</summary><p>Le premier mois est gratuit. Ensuite, l'abonnement est de 9,99 € HT par mois (11,99 € TTC). Toutes les fonctions sont incluses.</p></details>
+        <details><summary>Comment fonctionne l'essai gratuit ?</summary><p>Pendant un mois, vous utilisez Avséo avec toutes ses fonctions sur vos propres plannings. L'abonnement mensuel à 9,99 € HT démarre à la fin de ce premier mois.</p></details>
+        <details><summary>Peut-on envoyer un rapport depuis le chantier ?</summary><p>Oui. Après le relevé, Avséo prépare le rapport du jour en PDF avec l'avancement par lot, l'écart au prévu, vos notes, les alertes, le plan d'actions correctives, les effectifs du jour, la courbe et le Gantt avec ligne d'avancement et jours de retard. Vous l'envoyez par mail depuis votre téléphone.</p></details>
+        <details><summary>Le retard est-il donné en jours ?</summary><p>Oui. Pour chaque tâche, Avséo affiche l'écart au prévu en pourcentage et en jours ouvrés, calculés à partir des dates et de la durée de la tâche dans votre planning. Les alertes et le rapport du jour reprennent ces deux valeurs.</p></details>
+        <details><summary>Peut-on suivre les effectifs sur le chantier ?</summary><p>Oui. Vous saisissez une seule fois la liste des lots du chantier, avec l'entreprise et l'effectif prévu. À chaque visite, vous comptez les présents par lot : Avséo calcule le total du jour et trace la courbe des effectifs, visite après visite. Le rapport PDF reprend le tableau et la courbe.</p></details>
+        <details><summary>Que faire quand une tâche prend du retard ?</summary><p>Avséo signale la tâche dans les alertes et l'ajoute au plan d'actions correctives du rapport. Vous y notez la cause, à qui elle est imputable, le levier de rattrapage, l'action décidée, le responsable et l'échéance. La mesure reste suivie d'un rapport à l'autre jusqu'à ce qu'elle soit soldée, et Avséo vous alerte si son échéance est dépassée.</p></details>
+        <details><summary>Qu'est-ce que le dossier retard ?</summary><p>C'est un PDF que vous exportez depuis l'onglet Rapport. Il regroupe tout ce qui a été consigné jusqu'au jour choisi : les causes de retard classées par fréquence, les mesures correctives datées avec leur responsable et leur imputabilité, les effectifs par lot, les intempéries et les observations. Une base solide pour une réunion, une réclamation ou une demande de prolongation de délai.</p></details>
+        <details><summary>Peut-on ajouter des notes et des photos ?</summary><p>Oui, directement sur la tâche que vous relevez. Vous prenez la photo avec le téléphone ou vous la choisissez dans la photothèque, et vous ajoutez une note. Le rapport du jour en PDF reprend vos observations et jusqu'à 8 photos du jour.</p></details>
+        <details><summary>Peut-on relever à plusieurs l'avancement du même chantier ?</summary><p>Oui, c'est la nouveauté. Le pilote importe le planning et choisit les participants. Chacun relève ensuite sa zone sur son propre téléphone, et les relevés se synchronisent dans le même avancement.</p></details>
+        <details><summary>Quelle différence entre le pilote et un opérateur de relevé d'avancement ?</summary><p>Le pilote importe le planning, choisit les participants, envoie le rapport et renvoie l'avancement vers MS Project ou Excel. L'opérateur de relevé d'avancement relève ses tâches, avec ses notes et ses photos. Il ne modifie pas le planning.</p></details>
+        <details><summary>Comment sont créés les comptes ?</summary><p>Chaque utilisateur a un compte personnel, créé par Avséo à votre demande. Il n'y a pas d'inscription libre, et un accès peut être bloqué à distance, par exemple quand un intervenant quitte le chantier.</p></details>
+        <details><summary>Faut-il un abonnement Microsoft ?</summary><p>Non. Avséo échange des fichiers avec MS Project installé sur le PC (format XML) et avec Excel.</p></details>
+        <details><summary>Peut-on créer un planning dans l'application ?</summary><p>Non, volontairement. Le planning reste tenu dans MS Project ou Excel. Avséo sert à relever l'avancement, à faire le rapport et à renvoyer les pourcentages.</p></details>
+        <details><summary>Faut-il du réseau sur le chantier ?</summary><p>Non. Plannings, relevés, notes et photos sont enregistrés sur le téléphone. Le réseau sert à envoyer le rapport et le fichier de retour, et à synchroniser les relevés de l'équipe dès qu'il revient.</p></details>
+        <details><summary>Sur quels téléphones ?</summary><p>Avséo fonctionne sur iPhone et sur Android, avec la même application et les mêmes fonctions.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <div class="pad" id="essai" data-time="18:00" data-label="Journée bouclée">
+    <div class="wrap final">
+      <div>
+        <span class="eyebrow">18:00 · Journée bouclée</span>
+        <h2>Devenez le maître du temps sur vos chantiers</h2>
+        <p class="lead">Le rapport est parti à midi, le planning est à jour avant 18 h, et rien n'attend pour ce soir. Un mois offert pour tester sur vos chantiers. Vous préférez être accompagné ? Envoyez un planning MS Project ou Excel : la démonstration se fait sur votre chantier.</p>
+        <div class="mail">
+          <code id="addr">contact@avseo.fr</code>
+          <button type="button" id="copyAddr">Copier</button>
+        </div>
+        <p class="small" id="addrMsg" aria-live="polite" style="color:#DCE6F7;margin-top:8px"></p>
+      </div>
+      <form class="formcard" id="demoForm" novalidate>
+        <div class="row2">
+          <div class="field"><label for="f-nom">Nom</label><input id="f-nom" name="nom" autocomplete="name"></div>
+          <div class="field"><label for="f-ent">Entreprise</label><input id="f-ent" name="entreprise" autocomplete="organization"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="f-role">Fonction</label>
+            <select id="f-role" name="role"><option>Conducteur de travaux</option><option>Chef de chantier</option><option>OPC / pilote</option><option>Maîtrise d'œuvre / AMO</option><option>Direction de travaux</option><option>Autre</option></select></div>
+          <div class="field"><label for="f-pl">Vos plannings</label>
+            <select id="f-pl" name="planning"><option>MS Project</option><option>Excel</option><option>Les deux</option></select></div>
+        </div>
+        <div class="field"><label for="f-dem">Votre demande</label><select id="f-dem" name="demande"><option>Essai gratuit</option><option>Démo</option><option>Abonnement</option></select></div>
+        <div class="field"><label for="f-msg">Votre besoin</label><textarea id="f-msg" name="message" placeholder="Nombre de chantiers, taille des plannings, questions…"></textarea></div>
+        <button class="btn btn-o" type="submit">Envoyer ma demande</button>
+        <p class="small" id="formErr" aria-live="polite"></p>
+        <div id="out" hidden>
+          <p class="ok">Votre demande est prête. Copiez-la et envoyez-la à l'adresse indiquée.</p>
+          <pre id="msgText"></pre>
+          <div class="cta" style="margin-top:0">
+            <button class="btn btn-o" type="button" id="copyMsg">Copier la demande</button>
+            <a class="btn btn-g" id="mailLink" href="#">Ouvrir ma messagerie</a>
+          </div>
+          <p class="small" id="copyMsgState" aria-live="polite"></p>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer class="pad">
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="logo" href="#accueil" aria-label="Avséo, accueil"><img src="data:image/png;base64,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" alt="Avséo" width="150" height="32" style="display:block;height:40px;width:auto"></a><p style="margin-top:14px;max-width:34ch">Relevé d'avancement de chantier et rapports envoyés depuis le smartphone. Compatible MS Project et Excel.</p></div>
+      <div><h4>Produit</h4><a href="#presentation">Présentation en 40 s</a><a href="#histoire">Comment ça marche</a><a href="#equipe">Synchronisation d'équipe</a><a href="#tarif">Tarif</a><a href="#faq">FAQ</a></div>
+      <div><h4>Métiers</h4><a href="#metiers">Conducteurs de travaux</a><a href="#metiers">OPC et pilotes</a><a href="#metiers">Maîtrise d'œuvre</a><a href="#metiers">Maîtres d'ouvrage</a><a href="#metiers">Entreprises et artisans</a></div>
+      <div><h4>Contact</h4><a href="#essai">Essai gratuit 1 mois</a><a href="#tarif">Puis 9,99 € HT / mois</a><p style="font-size:.9rem">www.avseo.fr</p><p style="font-size:.9rem;word-break:break-all">contact@avseo.fr</p><a href="#mentions-legales" onclick="var d=document.getElementById('mentions-legales');if(d)d.open=true">Mentions légales</a></div>
+    </div>
+    <p class="bigmark" aria-hidden="true">Avséo</p>
+    <p class="legal">© 2026 Avséo · <a href="#mentions-legales" id="lienMentions" style="color:inherit" onclick="var d=document.getElementById('mentions-legales');if(d)d.open=true">Mentions légales</a>. MS Project et Excel sont des marques de Microsoft. Avséo n'est pas affilié à Microsoft.</p>
+    <details class="legal mentions" id="mentions-legales">
+      <summary style="cursor:pointer;font-weight:600">Mentions légales</summary>
+      <div style="margin-top:12px;line-height:1.6;max-width:72ch">
+        <p><strong>Éditeur du site :</strong> Antonio Soares (personne physique).<br>
+        <strong>Adresse :</strong> domiciliation en cours, communiquée sur simple demande à contact@avseo.fr.<br>
+        <strong>Contact :</strong> contact@avseo.fr<br>
+        <strong>Directeur de la publication :</strong> Antonio Soares.</p>
+        <p><strong>Hébergeur :</strong> GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
+        <p><strong>Propriété intellectuelle :</strong> Avséo est une marque déposée à l'INPI (dépôt n° 5326134). Les textes, visuels et logos de ce site ne peuvent pas être reproduits sans autorisation.</p>
+        <p><strong>Données personnelles :</strong> ce site ne dépose aucun cookie et ne contient aucun outil de mesure d'audience. Les demandes envoyées par e-mail (essai, démo, abonnement) servent uniquement à vous répondre et ne sont jamais revendues. Vous pouvez demander l'accès à vos données, leur correction ou leur suppression à contact@avseo.fr. Les polices de caractères sont chargées depuis Google Fonts, ce qui transmet votre adresse IP à Google.</p>
+      </div>
+    </details>
+  </div>
+</footer>
+
+<script>
+(function(){
+  /* curseur de relevé */
+  var slider=document.getElementById('slider'),fill=document.getElementById('fill'),pct=document.getElementById('pct'),chip=document.getElementById('chip'),plan=75;
+  function upd(){var v=+slider.value,d=v-plan,j=Math.round(Math.abs(d)/100*20),t,c;fill.style.width=v+'%';pct.textContent=v+' %';
+    if(v>=100){t='Terminé';c='#1F9D6B';}else if(d<=-15){t='En retard −'+Math.abs(d)+' % · '+j+' j';c='#D14B3A';}
+    else if(d<=-5){t='Léger retard −'+Math.abs(d)+' % · '+j+' j';c='#C9861A';}else if(d>=5){t='En avance +'+d+' % · '+j+' j';c='#2F86E0';}
+    else{t='Dans les temps';c='#1F9D6B';}chip.textContent=t;chip.style.background=c;}
+  slider.addEventListener('input',upd);upd();
+
+  var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* téléphone qui suit la souris */
+  var stage=document.getElementById('stage'),tilt=document.getElementById('tilt');
+  if(!still&&window.matchMedia('(hover: hover)').matches){
+    stage.addEventListener('pointermove',function(e){var r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      tilt.style.transform='rotateY('+(-14+x*16)+'deg) rotateX('+(6-y*12)+'deg) rotateZ(1deg)';});
+    stage.addEventListener('pointerleave',function(){tilt.style.transform='';});
+  }
+
+  /* barre d'avancement de la page */
+  var bar=document.getElementById('bar');
+  function prog(){var h=document.documentElement,max=h.scrollHeight-h.clientHeight;bar.style.width=(max>0?h.scrollTop/max*100:0)+'%';}
+  window.addEventListener('scroll',prog,{passive:true});prog();
+
+  /* récit : écran du téléphone selon le chapitre */
+  var screens=[].slice.call(document.querySelectorAll('#storyDevice .scr')),chapters=[].slice.call(document.querySelectorAll('.chapter'));
+  function show(i){screens.forEach(function(s,k){s.classList.toggle('on',k===i);});chapters.forEach(function(c){c.classList.toggle('on',+c.dataset.screen===i);});}
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)show(+e.target.dataset.screen);});},{rootMargin:'-45% 0px -45% 0px'});
+    chapters.forEach(function(c){io.observe(c);});
+  }
+
+
+  /* horloge et ligne du temps */
+  var clock=document.getElementById('clock'),cT=document.getElementById('cTime'),cL=document.getElementById('cLabel'),hH=document.getElementById('hH'),hM=document.getElementById('hM'),chs=document.querySelector('.chapters'),dl=document.getElementById('dl'),dlT=document.getElementById('dlT'),jals=[],dH=document.getElementById('dH'),dM=document.getElementById('dM'),dArc=document.getElementById('dArc');
+  var anchors=[].slice.call(document.querySelectorAll('[data-time]')).map(function(e){var p=e.dataset.time.split(':');return{el:e,m:+p[0]*60+ +p[1],label:e.dataset.label};});
+  anchors.forEach(function(a){var j=document.createElement('b');j.className='jal';j.style.left=Math.max(0,Math.min(100,(a.m-360)/720*100)).toFixed(3)+'%';j.title=a.el.dataset.time+' · '+a.label;dl.insertBefore(j,dl.querySelector('.dl-fill'));jals.push(j);});
+  clock.hidden=false;
+  function tick(){var y=scrollY+innerHeight*.5,pos=anchors.map(function(a){return a.el.getBoundingClientRect().top+scrollY;}),m=anchors[0].m,lab=anchors[0].label;
+    for(var i=0;i<anchors.length;i++){if(y>=pos[i]){lab=anchors[i].label;if(i+1<anchors.length&&y<pos[i+1]){m=anchors[i].m+(anchors[i+1].m-anchors[i].m)*(y-pos[i])/(pos[i+1]-pos[i]);}else m=anchors[i].m;}}
+    m=Math.round(m/5)*5;var h=Math.floor(m/60),mn=m%60;
+    cT.textContent=(h<10?'0':'')+h+':'+(mn<10?'0':'')+mn;cL.textContent=lab;
+    hH.setAttribute('transform','rotate('+((h%12)*30+mn*.5)+' 20 20)');hM.setAttribute('transform','rotate('+(mn*6)+' 20 20)');
+    var r=chs.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight*.5-r.top)/r.height));chs.style.setProperty('--p',(p*100).toFixed(1)+'%');
+    var dp=Math.max(0,Math.min(100,(m-360)/720*100));dl.style.setProperty('--p',dp.toFixed(2)+'%');dlT.textContent=cT.textContent;jals.forEach(function(j,k){j.classList.toggle('done',anchors[k].m<=m);});
+    var ah=(h%12)*30+mn*.5;dH.setAttribute('transform','rotate('+ah+' 300 300)');dM.setAttribute('transform','rotate('+(mn*6)+' 300 300)');
+    var a0=180,a1=180+Math.max(0,(m-360))*.5;function pt(a){var r=a*Math.PI/180;return(300+282*Math.sin(r)).toFixed(1)+' '+(300-282*Math.cos(r)).toFixed(1);}
+    dArc.setAttribute('d',a1-a0<.5?'':'M'+pt(a0)+' A282 282 0 '+(a1-a0>180?1:0)+' 1 '+pt(a1));}
+  window.addEventListener('scroll',tick,{passive:true});window.addEventListener('resize',tick);tick();
+
+  /* bouton d'envoi de l'exemple */
+  var sb=document.getElementById('sendBtn'),toast=document.getElementById('toast');
+  sb.addEventListener('click',function(){var s=sb.querySelector('span');if(sb.classList.toggle('ok')){s.textContent='Envoyé';toast.textContent='Exemple : rapport envoyé à 4 destinataires.';}else{s.textContent='Envoyer par mail';toast.textContent='Exemple : touchez le bouton.';}});
+
+  /* formulaire */
+  function copy(text,okEl,okMsg,node){
+    function fb(){if(node){var r=document.createRange();r.selectNodeContents(node);var s=window.getSelection();s.removeAllRanges();s.addRange(r);}okEl.textContent='Texte sélectionné : faites Ctrl+C (ou Copier sur mobile).';}
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){okEl.textContent=okMsg;},fb);}else fb();}catch(e){fb();}
+  }
+  var addr=document.getElementById('addr');
+  document.getElementById('copyAddr').addEventListener('click',function(){copy(addr.textContent,document.getElementById('addrMsg'),'Adresse copiée.',addr);});
+  var form=document.getElementById('demoForm');
+  document.querySelectorAll('[data-demande]').forEach(function(a){a.addEventListener('click',function(){form.elements.demande.value=a.getAttribute('data-demande');});});
+  var intro={'Essai gratuit':'Je souhaite démarrer le mois d\'essai gratuit d\'Avséo.','Démo':'Je souhaite une démonstration d\'Avséo.','Abonnement':'Je souhaite m\'abonner à Avséo (9,99 € HT / mois après le mois d\'essai gratuit).'};
+  var subj={'Essai gratuit':'Essai gratuit Avséo','Démo':'Demande de démo Avséo','Abonnement':'Abonnement Avséo'};
+  form.addEventListener('submit',function(e){e.preventDefault();var f=form.elements,err=document.getElementById('formErr');
+    if(!f.nom.value.trim()||!f.entreprise.value.trim()){err.textContent='Indiquez votre nom et votre entreprise.';return;}
+    err.textContent='';
+    var body='Bonjour,\n\n'+intro[f.demande.value]+'\n\nNom : '+f.nom.value.trim()+'\nEntreprise : '+f.entreprise.value.trim()+'\nFonction : '+f.role.value+'\nPlannings : '+f.planning.value+(f.message.value.trim()?'\n\nBesoin : '+f.message.value.trim():'')+'\n\nMerci.';
+    document.getElementById('msgText').textContent=body;
+    document.getElementById('mailLink').href='mailto:'+addr.textContent+'?subject='+encodeURIComponent(subj[f.demande.value])+'&body='+encodeURIComponent(body);
+    document.getElementById('out').hidden=false;});
+  document.getElementById('copyMsg').addEventListener('click',function(){copy(document.getElementById('msgText').textContent,document.getElementById('copyMsgState'),'Demande copiée.',document.getElementById('msgText'));});
+})();
+</script>
+
+<script>
+(function(){
+  var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* mini-film de présentation */
+  var P=document.getElementById('player');
+  if(P){
+    var sc=[].slice.call(P.querySelectorAll('.scene')),segW=P.querySelector('.segs'),lab=document.getElementById('pLab'),btn=document.getElementById('pPlay'),
+        D=6600,cur=0,el=0,playing=false,userPaused=false,ended=false,last=0,logo=document.querySelector('.logo img');
+    if(logo)document.getElementById('filmLogo').src=logo.src;
+    sc.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Plan '+(i+1)+' : '+s.dataset.name);b.innerHTML='<i><b></b></i>';
+      b.addEventListener('click',function(){go(i);if(!still){userPaused=false;setPlay(true);}});segW.appendChild(b);});
+    var fills=[].slice.call(segW.querySelectorAll('b'));
+    function counters(t){[].forEach.call(sc[cur].querySelectorAll('[data-count]'),function(n){var k=still?1:Math.min(1,Math.max(0,(t-(+n.dataset.at||0))/(+n.dataset.d||1200)));k=1-Math.pow(1-k,3);n.textContent=Math.round(+n.dataset.count*k)+' %';});}
+    function paint(){fills.forEach(function(f,k){f.style.width=(k<cur?100:k>cur?0:Math.min(100,el/D*100))+'%';});}
+    function go(i){cur=i;el=0;ended=false;P.classList.remove('ended');sc.forEach(function(s){s.classList.remove('on');s.setAttribute('aria-hidden','true');});void P.offsetWidth;
+      sc[i].classList.add('on');sc[i].removeAttribute('aria-hidden');lab.textContent=(i+1)+' / '+sc.length+' · '+sc[i].dataset.name;counters(0);paint();}
+    function setPlay(v){if(v===playing)return;playing=v;P.classList.toggle('paused',!v);btn.classList.toggle('is-playing',v);btn.setAttribute('aria-label',v?'Mettre la présentation en pause':'Lire la présentation');
+      if(v){last=performance.now();requestAnimationFrame(loop);}}
+    function loop(now){if(!playing)return;el+=Math.min(100,now-last);last=now;counters(el);
+      if(el>=D){if(cur<sc.length-1)go(cur+1);else{el=D;paint();ended=true;P.classList.add('ended');setPlay(false);return;}}
+      paint();requestAnimationFrame(loop);}
+    btn.addEventListener('click',function(){
+      if(still){go((cur+1)%sc.length);return;}
+      if(ended){go(0);userPaused=false;setPlay(true);return;}
+      userPaused=playing;setPlay(!playing);});
+    go(0);
+    if(still){P.classList.remove('paused');btn.setAttribute('aria-label','Plan suivant');}
+    else if('IntersectionObserver' in window){
+      new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){if(!userPaused&&!ended)setPlay(true);}else setPlay(false);});},{threshold:.4}).observe(P);
+    }
+    [].forEach.call(document.querySelectorAll('[data-film]'),function(a){a.addEventListener('click',function(){if(!still){go(0);userPaused=false;}});});
+  }
+
+  /* synchronisation d'équipe : démonstration */
+  var live=document.getElementById('live');
+  if(live){
+    var NS='http://www.w3.org/2000/svg',svg=live.querySelector('.wires'),hub=document.getElementById('hubDev'),rows=[].slice.call(hub.querySelectorAll('.cr')),
+        ring=document.getElementById('hubRing'),hubPct=document.getElementById('hubPct'),gap=document.getElementById('hubGap'),sub=document.getElementById('hubSub'),feed=document.getElementById('feed'),
+        W=[20,15,10],PLAN=45,C=213.6,lastUser=0,first=true;
+    var st=[].slice.call(live.querySelectorAll('.pc')).map(function(c,k){var r=c.querySelector('.rg'),p=document.createElementNS(NS,'path');svg.appendChild(p);
+      return{c:c,r:r,k:k,path:p,name:c.dataset.name,task:c.dataset.task,color:getComputedStyle(c).getPropertyValue('--c').trim(),init:+r.value,local:+r.value,hub:+r.value,on:true,busy:false,timer:0,
+        pv:c.querySelector('.pv'),txt:c.querySelector('.pc-s span'),net:c.querySelector('.net')};});
+    function wiresOn(){return getComputedStyle(svg).display!=='none';}
+    function layout(){if(!wiresOn())return;var R=live.getBoundingClientRect(),h=hub.getBoundingClientRect();svg.setAttribute('viewBox','0 0 '+R.width+' '+R.height);
+      st.forEach(function(s){var c=s.c.getBoundingClientRect(),x1=c.right-R.left,y1=c.top+c.height/2-R.top,x2=h.left-R.left,y2=h.top+h.height/2-R.top+(s.k-1)*54,m=(x1+x2)/2;
+        s.path.setAttribute('d','M'+x1+' '+y1+' C'+m+' '+y1+' '+m+' '+y2+' '+x2+' '+y2);});}
+    function pulse(s,done){
+      if(still||!wiresOn()){setTimeout(done,still?0:450);return;}
+      var d=document.createElementNS(NS,'circle'),L=s.path.getTotalLength(),t0=performance.now();d.setAttribute('r',6);d.setAttribute('fill',s.color);d.style.filter='drop-shadow(0 0 8px '+s.color+')';svg.appendChild(d);
+      (function f(now){var k=Math.min(1,(now-t0)/750),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,p=s.path.getPointAtLength(L*e);d.setAttribute('cx',p.x);d.setAttribute('cy',p.y);
+        if(k<1)requestAnimationFrame(f);else{svg.removeChild(d);done();}})(t0);}
+    function card(s){s.pv.textContent=s.local+' %';s.r.style.setProperty('--v',s.local+'%');s.c.classList.toggle('off',!s.on);s.c.classList.toggle('sending',s.busy);s.path.classList.toggle('off',!s.on);
+      s.net.setAttribute('aria-pressed',s.on);s.net.querySelector('span').textContent=s.on?'En ligne':'Hors ligne';
+      s.txt.textContent=!s.on?(s.local!==s.hub?'Hors ligne · relevé gardé sur le téléphone':'Hors ligne'):s.busy?'Envoi vers le pilote…':'Synchronisé';}
+    function hubPaint(){var tot=0,w=0,pend=0;st.forEach(function(s){tot+=s.hub*W[s.k];w+=W[s.k];if(s.local!==s.hub)pend++;var r=rows[s.k];r.querySelector('i').style.width=s.hub+'%';r.querySelector(':scope > b').textContent=s.hub+' %';
+        r.classList.toggle('wait',!s.on);r.querySelector('small').textContent=!s.on?'hors ligne':r.dataset.lot;});
+      var g=Math.round(tot/w),d=g-PLAN;hubPct.textContent=g+' %';ring.setAttribute('stroke-dasharray',(g/100*C).toFixed(1)+' '+C);
+      gap.textContent=(d>0?'+':d<0?'−':'')+Math.abs(d)+' %';gap.style.color=d<=-5?'#D14B3A':d>=5?'#2F86E0':'#1F9D6B';
+      sub.textContent='Pilote · 3 opérateurs de relevé d'avancement · '+(pend?pend+(pend>1?' relevés':' relevé')+' en attente':'à jour');}
+    function log(s,v){if(first){feed.querySelector('p').remove();first=false;}var p=document.createElement('p');p.innerHTML='<b></b> · '+s.task+' → '+v+' %';p.querySelector('b').textContent=s.name;
+      feed.insertBefore(p,feed.children[1]||null);while(feed.children.length>4)feed.removeChild(feed.lastChild);}
+    function send(s){if(!s.on||s.busy||s.local===s.hub)return;var v=s.local;s.busy=true;card(s);
+      pulse(s,function(){s.busy=false;s.hub=v;card(s);hubPaint();log(s,v);hub.classList.add('hit');setTimeout(function(){hub.classList.remove('hit');},450);if(s.local!==v)send(s);});}
+    function point(s,v){s.local=v;s.r.value=v;card(s);hubPaint();clearTimeout(s.timer);if(s.on)s.timer=setTimeout(function(){send(s);},320);}
+    function net(s,on){s.on=on;card(s);hubPaint();if(on)send(s);}
+    rows.forEach(function(r){r.dataset.lot=r.querySelector('small').textContent;});
+    st.forEach(function(s){
+      s.r.addEventListener('input',function(){lastUser=Date.now();point(s,+s.r.value);});
+      s.net.addEventListener('click',function(){lastUser=Date.now();net(s,!s.on);});
+      card(s);});
+    hubPaint();layout();
+    window.addEventListener('resize',layout);window.addEventListener('load',layout);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
+    if('ResizeObserver' in window)new ResizeObserver(layout).observe(live);
+
+    /* la démonstration vit toute seule tant que le visiteur n'y touche pas */
+    var steps=[['p',0,10],['p',2,5],['n',1,0],['p',1,15],['p',0,5],['p',1,10],['n',1,1],['p',2,10],['p',0,10]],si=0,vis=false;
+    if(!still&&'IntersectionObserver' in window){
+      new IntersectionObserver(function(es){vis=es[0].isIntersecting;},{threshold:.35}).observe(live);
+      setInterval(function(){if(!vis||document.hidden||Date.now()-lastUser<9000)return;var a=steps[si++%steps.length],s=st[a[1]];
+        if(a[0]==='n'){net(s,!!a[2]);return;}
+        if(st.every(function(x){return x.local>=90;})){st.forEach(function(x){x.local=x.hub=x.init;x.r.value=x.init;card(x);});hubPaint();return;}
+        point(s,Math.min(100,s.local+a[2]));},2300);
+    }
+  }
+
+  /* recherche par arborescence */
+  var crumbs=document.getElementById('crumbs');
+  if(crumbs){
+    var cb=[].slice.call(crumbs.querySelectorAll('button')),tN=document.getElementById('tN'),tL=document.getElementById('tL'),
+      data=[[388,['Bâtiment A · 142 tâches','Bâtiment B · 124 tâches','Bâtiment C · 122 tâches']],[124,['RDC · 29 tâches','1er étage · 32 tâches','2e étage · 31 tâches']],[31,['Appt 234 · 8 tâches','Appt 235 · 9 tâches','Appt 236 · 7 tâches']],[9,['Cloisons · 2 tâches','Électricité · 3 tâches','Peinture · 2 tâches']],[2,['Peinture murs et plafonds · 60 %','Peinture boiseries · 20 %']]],depth=0,touched=false;
+    function tree(d){depth=d;cb.forEach(function(b,k){b.classList.toggle('on',k<=d);b.setAttribute('aria-pressed',k<=d);});tN.textContent=data[d][0];tL.innerHTML='';data[d][1].forEach(function(t){var li=document.createElement('li');li.textContent=t;tL.appendChild(li);});}
+    cb.forEach(function(b,k){b.addEventListener('click',function(){touched=true;tree(k);});});tree(0);
+    if(!still&&'IntersectionObserver' in window){var tv=false;new IntersectionObserver(function(es){tv=es[0].isIntersecting;},{threshold:.5}).observe(crumbs);
+      setInterval(function(){if(tv&&!touched&&!document.hidden)tree((depth+1)%data.length);},1700);}
+  }
+})();
+</script>
+
+</body>
+</html>
