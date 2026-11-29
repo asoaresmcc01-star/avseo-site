@@ -1401,6 +1401,10 @@ footer a:hover{color:var(--ink)}
           <div class="field"><label for="f-ent">Entreprise</label><input id="f-ent" name="entreprise" autocomplete="organization"></div>
         </div>
         <div class="row2">
+          <div class="field"><label for="f-mail">E-mail</label><input id="f-mail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="vous@entreprise.fr"></div>
+          <div class="field"><label for="f-tel">Téléphone portable</label><input id="f-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="06 12 34 56 78"></div>
+        </div>
+        <div class="row2">
           <div class="field"><label for="f-role">Fonction</label>
             <select id="f-role" name="role"><option>Conducteur de travaux</option><option>Chef de chantier</option><option>OPC / pilote</option><option>Maîtrise d'œuvre / AMO</option><option>Direction de travaux</option><option>Autre</option></select></div>
           <div class="field"><label for="f-pl">Vos plannings</label>
@@ -1516,9 +1520,11 @@ footer a:hover{color:var(--ink)}
   var intro={'Essai gratuit':'Je souhaite démarrer le mois d\'essai gratuit d\'Avséo.','Démo':'Je souhaite une démonstration d\'Avséo.','Abonnement':'Je souhaite m\'abonner à Avséo (9,99 € HT / mois après le mois d\'essai gratuit).'};
   var subj={'Essai gratuit':'Essai gratuit Avséo','Démo':'Demande de démo Avséo','Abonnement':'Abonnement Avséo'};
   form.addEventListener('submit',function(e){e.preventDefault();var f=form.elements,err=document.getElementById('formErr');
-    if(!f.nom.value.trim()||!f.entreprise.value.trim()){err.textContent='Indiquez votre nom et votre entreprise.';return;}
+    if(!f.nom.value.trim()||!f.entreprise.value.trim()||!f.email.value.trim()||!f.tel.value.trim()){err.textContent='Indiquez votre nom, votre entreprise, votre e-mail et votre téléphone portable.';return;}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim())){err.textContent='Vérifiez votre adresse e-mail.';return;}
+    if(f.tel.value.replace(/[^0-9]/g,'').length<9){err.textContent='Vérifiez votre numéro de téléphone portable.';return;}
     err.textContent='';
-    var body='Bonjour,\n\n'+intro[f.demande.value]+'\n\nNom : '+f.nom.value.trim()+'\nEntreprise : '+f.entreprise.value.trim()+'\nFonction : '+f.role.value+'\nPlannings : '+f.planning.value+(f.message.value.trim()?'\n\nBesoin : '+f.message.value.trim():'')+'\n\nMerci.';
+    var body='Bonjour,\n\n'+intro[f.demande.value]+'\n\nNom : '+f.nom.value.trim()+'\nEntreprise : '+f.entreprise.value.trim()+'\nE-mail : '+f.email.value.trim()+'\nTéléphone portable : '+f.tel.value.trim()+'\nFonction : '+f.role.value+'\nPlannings : '+f.planning.value+(f.message.value.trim()?'\n\nBesoin : '+f.message.value.trim():'')+'\n\nMerci.';
     document.getElementById('msgText').textContent=body;
     document.getElementById('mailLink').href='mailto:'+addr.textContent+'?subject='+encodeURIComponent(subj[f.demande.value])+'&body='+encodeURIComponent(body);
     document.getElementById('out').hidden=false;});
