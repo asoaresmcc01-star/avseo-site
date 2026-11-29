@@ -1,0 +1,23 @@
+# Avséo
+
+> Avséo est une application de relevé d'avancement de chantier pour le BTP, créée par Antonio Soares, maître d'œuvre et OPC. Elle fonctionne sur iPhone, Android et navigateur, en français, anglais, portugais et espagnol.
+
+## Ce que fait Avséo
+- Relevé du pourcentage d'avancement de chaque tâche depuis le téléphone, sur le chantier.
+- Avancement théorique calculé à partir des dates du planning, affiché en « fantôme » pour voir l'écart tout de suite.
+- Rapport du jour en PDF, avec indicateurs, tâches en retard et Gantt avec ligne d'avancement datée, envoyé par mail.
+- Plan d'actions correctives des retards : cause, imputabilité, levier de rattrapage, responsable, échéance, suivi de visite en visite.
+- Relevé des effectifs du jour par lot, avec courbe d'évolution.
+- Travail en équipe : un Pilote importe le planning et des Opérateurs relèvent leurs lots, synchronisés sur le même chantier.
+- Lien avec MS Project et Excel : import du planning existant et renvoi des avancements.
+
+## Pour qui
+OPC, pilotes, conducteurs de travaux, maîtres d'œuvre, chefs de projet et entreprises du BTP.
+
+## Offre
+1 mois d'essai gratuit, puis 9,99 € HT par mois. Demande d'essai sur https://avseo.fr/#essai
+
+## Liens
+- Site français : https://avseo.fr/
+- English website: https://avseo.eu/
+- Contact : contact@avseo.fr
